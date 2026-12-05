@@ -10,7 +10,7 @@ This wiki is a frozen, plain-Markdown snapshot (see 0001 and 0002). A separate r
 Treat this wiki as superseded: it is outdated and no longer maintained (author's stated position, recorded here as-is). Ongoing documentation lives on the wiki site at wiki.mcnb.dev (repository SamuelWiki). This repository is kept around as a historical snapshot rather than deleted, and its knowledge base (this directory) may still grow with new entries.
 
 ## Consequences
-- New documentation work goes to the wiki site, the service repositories, or HA-Contract — not into these frozen pages.
+- New documentation work goes to the wiki site, the service repositories, or MC-Contract — not into these frozen pages.
 - Costs and limitations: content overlaps between this repository and the successor site, so the two can diverge; this repository gets no corrections even if a frozen page is wrong, and readers arriving here must be redirected to the site for current facts. "Outdated" here is a neutral lifecycle status, not a quality judgment — the pages remain an accurate pre-split snapshot.
 - Because the supersession is recorded only as an author statement plus circumstantial evidence in another repository, nothing in this repository's tooling prevents someone from editing the frozen pages.
 

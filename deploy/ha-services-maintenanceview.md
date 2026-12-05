@@ -1,5 +1,5 @@
 ---
-title: HA-Services-MaintenanceView 部署者文档
+title: Cupbearer-WebUI 部署者文档
 description: 运维面板的运行前提、从零部署、配置项表、端口、启停升级、验证与故障对照。
 order: 1
 tags:
@@ -8,7 +8,7 @@ tags:
 updatedAt: 2026-11-11
 ---
 
-# HA-Services-MaintenanceView — 部署
+# Cupbearer-WebUI — 部署
 
 浏览器运维面板：托管前端、代理 HA-Cupbearer（含编排面），并提供部署/回滚入口与首次配置引导。无数据库，状态落在本地 JSON。
 
@@ -48,7 +48,7 @@ cp config.example.yaml config.yaml
 | `server.listen` | string | `:2771` | 监听地址 |
 | `server.public_base_url` | string | `http://127.0.0.1:2771` | 浏览器访问本服务使用的地址 |
 | `server.frontend_dist` | string | `./frontend/dist` | 前端构建产物目录；缺失返回 503 |
-| `cupbearer.base_url` | string | `http://127.0.0.1:18080` | Cupbearer 地址 |
+| `cupbearer.base_url` | string | `http://127.0.0.1:2700` | Cupbearer 地址 |
 | `cupbearer.token` | string | "" | Cupbearer 部署令牌，同时作为面板登录密码；留空 = 免登录模式，部署/回滚触发返回 503 |
 | `state.projects_path` | string | `./data/projects.json` | 本地部署设置文件 |
 

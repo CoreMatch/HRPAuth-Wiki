@@ -27,7 +27,7 @@ updatedAt: 2026-11-24
 ## 从零部署
 
 ```bash
-git clone https://github.com/CoreMatch/Armorial.git
+git clone https://github.com/CoreMatch/Armorial-Core.git
 cd Armorial
 
 # 首次运行：自动生成 config.yaml（只生成配置，不生成任何密钥或证书）

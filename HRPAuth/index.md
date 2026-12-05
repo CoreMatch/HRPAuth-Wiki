@@ -16,7 +16,7 @@ HRPAuth 是一个基于 Go 和 Gin 的认证服务，面向两个不同但相互
 1. 面向站内业务的账号系统，提供注册、登录、邮箱验证、TOTP、用户资料和 OAuth2 授权服务器能力。
 2. 面向 Minecraft 客户端和 Authlib-Injector 的 Yggdrasil 兼容接口，提供认证、会话、角色资料和纹理分发能力。**注意**：该能力在 2026-10 已从核心拆出，现由独立服务 [HRPAuth-Yggdrasil-API](https://github.com/CoreMatch/HRPAuth-Yggdrasil-API) 提供；皮肤素材库能力见 HASkinLib / HASkinProxy。
 
-> 本 Wiki 内容冻结于 2026-10 拆分前后，涉及 Yggdrasil 的页面已补充归属标注；接口权威以 [HA-Contract](https://github.com/CoreMatch/HA-Contract) 的契约为准。
+> 本 Wiki 内容冻结于 2026-10 拆分前后，涉及 Yggdrasil 的页面已补充归属标注；接口权威以 [MC-Contract](https://github.com/CoreMatch/MC-Contract) 的契约为准。
 
 ## 这套 Wiki 适合谁
 

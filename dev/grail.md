@@ -111,5 +111,5 @@ docker build -t grail:local .
 ## 契约与防漂移
 
 - 新增/修改路由：先改 Armorial Contract `grail.yaml`（契约先行），再改 `internal/server/router.go`；
-- 本地联查：`HA-Contract/scripts/check-openapi-validity.sh` + `check-business-api-drift.sh`（均带 `--self-test`）；
+- 本地联查：`MC-Contract/scripts/check-openapi-validity.sh` + `check-business-api-drift.sh`（均带 `--self-test`）；
 - 提交纪律：build/vet/test -race 全绿后，特性分支 `--no-ff` 合并再推送。

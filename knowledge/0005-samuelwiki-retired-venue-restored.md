@@ -25,3 +25,7 @@ This repository is the documentation venue for the ecosystem again. Current-stat
 - New pages in this repository: `Avalon/index.md`, `Avalon/plugins.md`, `Cascade/index.md`, `RW-Mod-Injector/index.md`, `RW-Mod-Injector/regression.md`, `HA-Cupbearer/index.md`, `HA-Services-MaintenanceView/index.md`; entry point `README.md`.
 - GitHub Pages state at write time: `CoreMatch/HRPAuth-Wiki` Pages enabled (`build_type: workflow`, no custom domain bound); `SamuelCheston/SamuelWiki` Pages still holding `cname: wiki.mcnb.dev`.
 - All migrated facts were taken from the source repositories (Avalon, Cascade, RW-Mod-Injector, HA-Cupbearer, HA-Services-MaintenanceView) with `file::symbol` anchors, not from the retired site.
+
+## 名称注记（2026-12-06）
+
+本条目按写作时名称保留，不回改：`HA-Cupbearer` 现为仓 `CoreMatch/Cupbearer`（本地目录 `maintanance/Cupbearer`，Go module 仍为 `HA-Cupbearer`），`HA-Services-MaintenanceView` 现为仓 `CoreMatch/Cupbearer-WebUI`（本地目录 `maintanance/Cupbearer-WebUI`）。上面列出的页面实际落在 `dev/` 与 `deploy/` 两条身份轨下（见 [0008](./0008-identity-tracks-deploy-and-dev.md)），文件名为小写 slug（如 `dev/ha-cupbearer.md`、`dev/ha-services-maintenanceview.md`），并非条目中的目录写法。

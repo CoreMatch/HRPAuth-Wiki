@@ -17,7 +17,7 @@ HRPAuth 的接口可以分成两大类：站内业务接口和 Yggdrasil 接口�
 > [HRPAuth-Yggdrasil-API](https://github.com/CoreMatch/HRPAuth-Yggdrasil-API) 服务；
 > 部分旧接口（`/change-profile-name`、`/totp/hasbeenenabled`、`/generate-key`、
 > `/texture/rewrite-callback` 等）已从代码中移除。接口权威以
-> [HA-Contract](https://github.com/CoreMatch/HA-Contract) 的 OpenAPI 契约为准，
+> [MC-Contract](https://github.com/CoreMatch/MC-Contract) 的 OpenAPI 契约为准，
 > 下表中标注了迁移/移除状态的行供对照。
 
 ## 站内业务接口
@@ -56,7 +56,7 @@ HRPAuth 的接口可以分成两大类：站内业务接口和 Yggdrasil 接口�
 
 ### 运维管理
 
-> `/admin/claim-user` 与 `/admin/force-bind` 现属于 HRPAuth-Yggdrasil-API 的契约（见其 OpenAPI）；`force-bind` 的核心侧处理器尚未实现（见 HA-Contract agents.md Roadmap）。
+> `/admin/claim-user` 与 `/admin/force-bind` 现属于 HRPAuth-Yggdrasil-API 的契约（见其 OpenAPI）；`force-bind` 的核心侧处理器尚未实现（见 MC-Contract agents.md Roadmap）。
 
 | 方法 | 路径 | 鉴权 | 说明 |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ HRPAuth 的接口可以分成两大类：站内业务接口和 Yggdrasil 接口�
 
 > **归属说明**：以下接口现由独立服务
 > [HRPAuth-Yggdrasil-API](https://github.com/CoreMatch/HRPAuth-Yggdrasil-API)
-> 提供（2026-10 自 HRPAuth 核心拆分），协议面完整规范见 HA-Contract 的
+> 提供（2026-10 自 HRPAuth 核心拆分），协议面完整规范见 MC-Contract 的
 > `docs/dev/HRPAuth/yggdrasil-api.md`。
 
 ### authserver

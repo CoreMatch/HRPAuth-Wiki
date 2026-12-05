@@ -10,7 +10,7 @@ updatedAt: 2026-11-12
 
 # HA-WebUI-SDKHandler — 开发
 
-WebUI 聚合构建服务（内部回环）：轮询 Armorial 的 SDK 源码头包，注入 HRPAuth-WebUI 前端模板，编译聚合前端，把静态产物发布到固定目录。无数据库、无 Redis；上游依赖仅 Armorial 核心。
+WebUI 聚合构建服务（内部回环）：轮询 Armorial 的 SDK 源码头包，注入 Armorial-WebUI 前端模板，编译聚合前端，把静态产物发布到固定目录。无数据库、无 Redis；上游依赖仅 Armorial 核心。
 
 ## 代码结构
 

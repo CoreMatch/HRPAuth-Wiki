@@ -12,7 +12,7 @@ Freeze the wiki content at 2026-10-01. Pages are not rewritten to follow the cod
 ## Consequences
 - The wiki remains a coherent snapshot of the pre-split system, useful as historical reference.
 - Costs and limitations: pages describe endpoints, config keys (`yggdrasil.*`), and module layouts that no longer exist in the HRPAuth core; a reader who misses the annotation boxes will get stale facts. Keeping the pages accurate would require continuous rewrites across two repositories; that cost is explicitly declined.
-- Because content does not track the code, this wiki cannot serve as the authority for current behavior; authority is HA-Contract (see 0004) and live documentation is the successor site (see 0003).
+- Because content does not track the code, this wiki cannot serve as the authority for current behavior; authority is MC-Contract (see 0004) and live documentation is the successor site (see 0003).
 - The freeze is a social convention stated in one line on the HRPAuth index page, not enforced by any tooling.
 
 ## Evidence

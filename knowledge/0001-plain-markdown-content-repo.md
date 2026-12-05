@@ -21,7 +21,9 @@ Coverage is therefore: installation/quick-start, configuration, architecture, HT
 - Richer presentation is provided by a separate site repository instead of a generator added here (see 0003).
 
 ## Evidence
-- README.md (field: # HRPAuth-Wiki) — the entire README is the single line `# HRPAuth-Wiki`.
+- README.md (field: Armorial Wiki) — the README is a short branded landing page
+  (`<h1>Armorial Wiki</h1>` plus links); at write time it was the single line
+  `# HRPAuth-Wiki`.
 - LICENSE (field: GNU AFFERO GENERAL PUBLIC LICENSE) — GNU Affero General Public License Version 3.
 - Verified file inventory (full repository listing inspected): exactly 21 Markdown files — README.md plus 20 content pages (HRPAuth/ 11, HASkinProxy/ 2, WinnerProxy/ 7).
 - Verified absence: no package.json, mkdocs.yml, docusaurus config, Gemfile, CI workflow, or any hidden file anywhere in the repository (full listing plus dotfile scan).

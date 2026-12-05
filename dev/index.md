@@ -8,7 +8,7 @@
   - [回归脚本](./rw-mod-injector-regression.md)——真客户端 + 真服务端的端到端回归
 - [HA-Cupbearer](./ha-cupbearer.md)——deploy-manifest 契约、编排语义锚点、平台镜像构建与发布（多架构 / QEMU / list digest）
 - [Grail](./grail.md)——内容寻址存储与签名链、规范取件 URL、同步协议、鉴权分层与兜底限制
-- [HA-Services-MaintenanceView](./ha-services-maintenanceview.md)——编排面代理、可用性判定、会话模型
+- [Cupbearer-WebUI](./ha-services-maintenanceview.md)——编排面代理、可用性判定、会话模型
 - [Armorial](./armorial.md)——启动链、OAuth2 扩展点、配置迁移链
 - [HASkinProxy](./haskinproxy.md)——CSL 路由、缓存与上游集成
 - [WinnerProxy](./winnerproxy.md)——按账号来源的分发器设计

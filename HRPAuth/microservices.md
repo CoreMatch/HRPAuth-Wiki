@@ -92,11 +92,11 @@ GET /services/list?name=hrpauth-webui
 - 转发失败返回 `502 relay_failed`。
 - 前端应始终经此端点加载 SDK；`sdk_url` 是微服务内网地址，不可直连。
 
-### 前端 SDK 暴露约定（HRPAuth-Web 现状）
+### 前端 SDK 暴露约定（Armorial-WebUI 现状）
 
-本节描述 **HRPAuth-Web 当前实现**，并非 HRPAuth 强制要求；主服务依旧不解析 SDK 内容、只做原样转发。
+本节描述 **Armorial-WebUI 当前实现**，并非 HRPAuth 强制要求；主服务依旧不解析 SDK 内容、只做原样转发。
 
-参考前端 HRPAuth-Web 约定：SDK 经 `<script>` 注入后，在 `window['<服务名>-sdk']` 定义**全局对象**（如 `window['texture-service-sdk']`），前端通过 `getServiceSDK(name)` 读取。
+参考前端 Armorial-WebUI 约定：SDK 经 `<script>` 注入后，在 `window['<服务名>-sdk']` 定义**全局对象**（如 `window['texture-service-sdk']`），前端通过 `getServiceSDK(name)` 读取。
 
 ```javascript
 window['texture-service-sdk'] = {
@@ -116,7 +116,7 @@ window['texture-service-sdk'] = {
 - `dashboard`（可选）：存在时前端在 Dashboard 侧栏添加菜单项，选中后内容区显示该服务内容。
 - `mount`（可选）：存在时前端调用 `mount(container, { area })`，把服务组件挂载到容器（任意渲染技术，可返回清理函数）；优先于 `iframeUrl`。
 - `iframeUrl`（可选）：未提供 `mount` 时作为 `<iframe>` src 的**回退**；绝对 URL 与相对路径均原样透传。
-- SDK 加载完成后可通过 `onSDKLoaded(name)` 订阅（见 `HRPAuth-Web/src/utils/serviceRegistry.ts`）。
+- SDK 加载完成后可通过 `onSDKLoaded(name)` 订阅（见 `Armorial-WebUI/src/utils/serviceRegistry.ts`）。
 
 ## 路由规则 `POST /services/route`
 

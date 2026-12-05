@@ -10,7 +10,7 @@ updatedAt: 2026-11-24
 
 # HA-WebUI-SDKHandler — 部署
 
-HA-WebUI-SDKHandler 是构建服务：轮询 Armorial 拉取 SDK 源码头包 → 全量注入 HRPAuth-WebUI 前端模板 → 编译聚合前端 → 把静态产物发布到固定产物目录（remove-then-rename 替换；已知托管缺口见仓内 `knowledge/0004`）。
+HA-WebUI-SDKHandler 是构建服务：轮询 Armorial 拉取 SDK 源码头包 → 全量注入 Armorial-WebUI 前端模板 → 编译聚合前端 → 把静态产物发布到固定产物目录（remove-then-rename 替换；已知托管缺口见仓内 `knowledge/0004`）。
 
 ## 运行前提
 
@@ -19,7 +19,7 @@ HA-WebUI-SDKHandler 是构建服务：轮询 Armorial 拉取 SDK 源码头包 �
 | Go | 源码构建需要：`go.mod` 声明 `go 1.26.10` |
 | Node.js / npm / git | **运行时必需**——前端编译发生在运行时（Docker 镜像已内置） |
 | Armorial 核心 | 必需（唯一 SDK 包来源，经 `GET /services/sdk-packages` 轮询） |
-| 前端模板 | 本地 HRPAuth-WebUI 检出，或配置 Git URL 自动克隆 |
+| 前端模板 | 本地 Armorial-WebUI 检出，或配置 Git URL 自动克隆 |
 | 数据库 / Redis | 无（状态落 `state_dir` 文件） |
 | 进程监督 | 生产声明为 `manager: aapanel`（面板管理，编排器只读） |
 
@@ -63,7 +63,7 @@ cp config.example.yaml config.yaml    # 按下表修改
 | 键 | 默认 | 作用 |
 |---|---|---|
 | `template_dir` | `./HRPAuth-WebUI` | 前端模板仓库路径（只读，每次构建全量复制） |
-| `template_git_url` | `https://github.com/CoreMatch/HRPAuth-WebUI.git` | `template_dir` 为空或不存在时自动克隆的来源 |
+| `template_git_url` | `https://github.com/CoreMatch/Armorial-WebUI.git` | `template_dir` 为空或不存在时自动克隆的来源 |
 | `work_dir` | `./frontend-build` | 构建工作目录（反复重建） |
 | `artifacts_dir` | `./artifacts` | 带版本号的产物根目录 |
 | `current_link` | `./current` | 当前生效产物的软链指针 |

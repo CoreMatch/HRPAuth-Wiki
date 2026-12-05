@@ -38,7 +38,7 @@ go build -o ./build/hasd .
 ./build/hasd        # 或 go run .
 ```
 
-- 首次启动自动生成 `config.yaml`（默认：监听 `:2770`、产物根 `./data/artifacts`、清单 `./data/manifest.json`）。
+- 首次启动自动生成 `config.yaml`（默认：监听 `:2700`、产物根 `./data/artifacts`、清单 `./data/manifest.json`）。
 - 立即提供版本数据：创建 `data/manifest.json`，可从 `examples/manifest.v1.json` 起步。
 - 启用编排：`config.yaml` 改为 `version: "2"` 并加 `orchestration` 段：
 
@@ -83,32 +83,32 @@ Cupbearer 的设计意图就是这条路径：不借助容器编排微服务。�
 
 ```sh
 # 1. 预检：一次查全，分级报告（阻断项/警告项，每条带路径或端口）
-curl -s "http://127.0.0.1:2770/api/v1/deploy/preflight"
+curl -s "http://127.0.0.1:2700/api/v1/deploy/preflight"
 
 # 2. 干跑：出计划不落变更
-curl -s -X POST http://127.0.0.1:2770/api/v1/deploy/run \
+curl -s -X POST http://127.0.0.1:2700/api/v1/deploy/run \
   -H "X-Deploy-Token: <token>" -H "Content-Type: application/json" \
   -d '{"dry_run": true}'
 
 # 3. 正式部署（一键）：按依赖拓扑序逐项目执行，失败隔离、断点续跑
-curl -s -X POST http://127.0.0.1:2770/api/v1/deploy/run \
+curl -s -X POST http://127.0.0.1:2700/api/v1/deploy/run \
   -H "X-Deploy-Token: <token>"
 
 # 4. 一键回滚
-curl -s -X POST http://127.0.0.1:2770/api/v1/deploy/rollback \
+curl -s -X POST http://127.0.0.1:2700/api/v1/deploy/rollback \
   -H "X-Deploy-Token: <token>" -H "Content-Type: application/json" \
   -d '{"project": "<项目名>"}'
 ```
 
-运维面板（HA-Services-MaintenanceView）把上述端点包成按钮，一键部署/回滚等价。
+运维面板（Cupbearer-WebUI）把上述端点包成按钮，一键部署/回滚等价。
 
 **验证**：
 
 ```sh
-curl -s http://127.0.0.1:2770/api/v1/deploy/status
+curl -s http://127.0.0.1:2700/api/v1/deploy/status
 # 期望：各项目声明态 vs 实际态；部署后目标项目为健康
 
-curl -s http://127.0.0.1:2770/api/v1/deploy/runs
+curl -s http://127.0.0.1:2700/api/v1/deploy/runs
 # 期望：本次运行记录（含每项目步骤与冒烟证据）
 ```
 
@@ -126,7 +126,7 @@ curl -s http://127.0.0.1:2770/api/v1/deploy/runs
 | `limeight/ha-mca-server` | MatchCoreArena-Server |
 | `limeight/ha-webui-sdkhandler` | HA-WebUI-SDKHandler |
 | `limeight/ha-cupbearer` | HA-Cupbearer |
-| `limeight/ha-services-maintenance-view` | HA-Services-MaintenanceView |
+| `limeight/ha-services-maintenance-view` | Cupbearer-WebUI |
 | `limeight/ha-bs2ha` | BS2HA（一次性迁移工具，不在编排内） |
 
 10 个镜像均为 `linux/amd64` + `linux/arm64` 多架构镜像（OCI image index / manifest list），同一引用在不同架构机器上自动解析到对应平台的镜像。清单钉的是 **manifest list 的 digest**，不是单平台子镜像的 digest——钉到子 digest 会让另一种架构的机器拉到错误平台的镜像。构建侧事实：arm64 腿在 amd64 构建机上经 QEMU 用户态模拟构建，单镜像耗时约为原生构建的 5–15 倍，属预期；个别镜像在模拟下可能构建失败，失败逐个排查，不静默跳过、不降级为单平台。
@@ -137,8 +137,8 @@ curl -s http://127.0.0.1:2770/api/v1/deploy/runs
 2. **平台 Compose 模板**（整平台一条命令）：模板在 HA-Cupbearer 仓 `deploy/`，含各服务配置模板与 `.env.example`：
 
 ```sh
-git clone https://github.com/CoreMatch/HA-Cupbearer.git
-cd HA-Cupbearer/deploy
+git clone https://github.com/CoreMatch/Cupbearer.git
+cd Cupbearer/deploy
 cp .env.example .env   # 填数据库/Redis 地址、OAuth 客户端、密钥、上游 URL
 docker compose up -d --build
 ```
@@ -157,7 +157,7 @@ docker compose up -d --build
 
 ```sh
 # 编排器容器运行时形态
-curl -s http://127.0.0.1:2770/api/v1/deploy/status
+curl -s http://127.0.0.1:2700/api/v1/deploy/status
 # 期望：容器项目运行态与声明态一致；runs 记录含镜像摘要证据
 docker container inspect <项目名> --format '{{.Image}} {{.State.Status}}'
 # 期望：镜像摘要与清单 digest 一致、状态 running
@@ -176,7 +176,7 @@ curl -s http://127.0.0.1:<端口>/health   # 按各服务部署页的健康端�
 | 键 | 类型 | 默认 | 作用 |
 |---|---|---|---|
 | `version` | string | "1" | 配置结构版本 |
-| `server.listen` | string | `:2770` | 监听地址 |
+| `server.listen` | string | `:2700` | 监听地址 |
 | `storage.artifacts_root` | string | `./data/artifacts` | 产物存储根目录 |
 | `manifest.path` | string | `./data/manifest.json` | 版本清单文件路径 |
 | `orchestration.enabled` | bool | false | 编排总开关；关闭时行为与纯下发模式完全一致 |
@@ -195,10 +195,13 @@ curl -s http://127.0.0.1:<端口>/health   # 按各服务部署页的健康端�
 
 | 端口 | 来源 | 暴露 |
 |---|---|---|
-| `:2770` | 代码默认（`internal/models/config.go::DefaultConfig`） | 仅回环（`deploy-manifest.yaml` 声明 `exposure: loopback`） |
-| `:18080` | 部署模板（`deploy/config/ha-cupbearer.yaml.tmpl`） | 仅回环 |
+| `:2700` | 代码默认 = 部署模板 = compose = `Dockerfile EXPOSE`（四处同值） | 仅回环（`deploy-manifest.yaml` 声明 `exposure: loopback`） |
 
-两处定义不一致：任选其一，并与 HA-Services-MaintenanceView 的 `cupbearer.base_url` 保持一致。
+单一端口（2026-12-06 定）：`internal/models/config.go::DefaultConfig`、
+`deploy/config/ha-cupbearer.yaml.tmpl`、`deploy/docker-compose.yml`
+（`CUPBEARER_PORT`）、`Dockerfile` 全部为 `2700`，历史上 `:2770` / `:18080`
+的分裂已作废（`:2770` 归 HRPAuth-Yggdrasil-API，与 Cupbearer 无关）。
+Cupbearer-WebUI 的 `cupbearer.base_url` 必须与此一致。
 
 ## 启动 / 停止 / 升级 / 回滚
 
@@ -209,21 +212,21 @@ curl -s http://127.0.0.1:<端口>/health   # 按各服务部署页的健康端�
 ## 验证
 
 ```sh
-curl -s http://127.0.0.1:2770/healthz
+curl -s http://127.0.0.1:2700/healthz
 # 期望：200
 
-curl -s http://127.0.0.1:2770/api/v1/manifest
+curl -s http://127.0.0.1:2700/api/v1/manifest
 # 期望：信封 {success, message, data}，data 为清单内容
 
 # 编排启用后
-curl -s http://127.0.0.1:2770/api/v1/deploy/status
+curl -s http://127.0.0.1:2700/api/v1/deploy/status
 # 期望：各项目声明态 vs 实际态
 
-curl -s "http://127.0.0.1:2770/api/v1/deploy/preflight"
+curl -s "http://127.0.0.1:2700/api/v1/deploy/preflight"
 # 期望：分级报告（阻断项/警告项，每条带路径或端口）
 
 # 变更端点鉴权
-curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:2770/api/v1/deploy/run
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:2700/api/v1/deploy/run
 # 期望：401（缺 X-Deploy-Token）；令牌未配置时 503（fail-closed）
 ```
 

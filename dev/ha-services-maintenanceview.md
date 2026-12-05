@@ -1,5 +1,5 @@
 ---
-title: HA-Services-MaintenanceView 开发者文档
+title: Cupbearer-WebUI 开发者文档
 description: 面板的代码结构、构建与测试、编排面代理契约、可用性判定与会话模型、数据形态。
 order: 2
 tags:
@@ -8,7 +8,7 @@ tags:
 updatedAt: 2026-11-08
 ---
 
-# HA-Services-MaintenanceView — 开发
+# Cupbearer-WebUI — 开发
 
 ## 代码结构
 
