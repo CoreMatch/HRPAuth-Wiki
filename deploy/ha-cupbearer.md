@@ -114,7 +114,7 @@ curl -s http://127.0.0.1:2700/api/v1/deploy/runs
 
 ### 容器路径
 
-**镜像从哪来**——平台 10 个镜像已真实发布到 Docker Hub 命名空间 `limeight/ha-*`（真实 build → push → 删本地 → 回拉 → 挂回 compose 平台全量冒烟）。命名规则：`limeight/ha-<服务名>`；tag = `<版本>-<短SHA>`（无版本号的用纯短 SHA，均可回追 commit），并列 `latest`；**生效引用一律钉 digest**（各仓 `deploy-manifest.yaml` 的 `container.image.digest`）。
+**镜像从哪来**——平台 10 个镜像已真实发布到 Docker Hub 命名空间 `limeight/ha-*`（真实 build → push → 删本地 → 回拉 → 挂回 compose 平台全量冒烟）。命名规则：`limeight/ha-<服务名>`（例外：Cupbearer-WebUI 镜像为 `limeight/cupbearer-webui`，与仓库名一致）；tag = `<版本>-<短SHA>`（无版本号的用纯短 SHA，均可回追 commit），并列 `latest`；**生效引用一律钉 digest**（各仓 `deploy-manifest.yaml` 的 `container.image.digest`）。
 
 | 镜像 | 对应仓 |
 |---|---|
@@ -126,7 +126,7 @@ curl -s http://127.0.0.1:2700/api/v1/deploy/runs
 | `limeight/ha-mca-server` | MatchCoreArena-Server |
 | `limeight/ha-webui-sdkhandler` | HA-WebUI-SDKHandler |
 | `limeight/ha-cupbearer` | HA-Cupbearer |
-| `limeight/ha-services-maintenance-view` | Cupbearer-WebUI |
+| `limeight/cupbearer-webui` | Cupbearer-WebUI |
 | `limeight/ha-bs2ha` | BS2HA（一次性迁移工具，不在编排内） |
 
 10 个镜像均为 `linux/amd64` + `linux/arm64` 多架构镜像（OCI image index / manifest list），同一引用在不同架构机器上自动解析到对应平台的镜像。清单钉的是 **manifest list 的 digest**，不是单平台子镜像的 digest——钉到子 digest 会让另一种架构的机器拉到错误平台的镜像。构建侧事实：arm64 腿在 amd64 构建机上经 QEMU 用户态模拟构建，单镜像耗时约为原生构建的 5–15 倍，属预期；个别镜像在模拟下可能构建失败，失败逐个排查，不静默跳过、不降级为单平台。

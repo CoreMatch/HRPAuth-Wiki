@@ -3,19 +3,22 @@ title: Cupbearer-WebUI 开发者文档
 description: 面板的代码结构、构建与测试、编排面代理契约、可用性判定与会话模型、数据形态。
 order: 2
 tags:
-  - maintenanceview
+  - cupbearer-webui
   - development
-updatedAt: 2026-11-08
+updatedAt: 2026-12-07
 ---
 
 # Cupbearer-WebUI — 开发
+
+Go module 名 `Cupbearer-WebUI`，二进制 `cupbearer-webui`，healthz service id `cupbearer-webui`。
 
 ## 代码结构
 
 ```
 main.go                              入口：装配配置、部署器客户端、状态存储与路由
 internal/
-  config/                            配置加载、保存、版本迁移
+  config/                            配置加载、保存、版本迁移（旧段名 deployer: 加载时
+                                     内存映射到 cupbearer:，不重写文件）
   models/                            Config、项目设置与远端项目模型
   cupbearer/client.go                 Cupbearer HTTP 客户端（10s 超时，解开信封 data；
                                      withAuth 时注入 X-Deploy-Token，未配置令牌拒绝发送）
@@ -23,11 +26,11 @@ internal/
   server/
     router.go                        路由注册与静态文件回退（未知路径 → index.html）
     handlers.go / handlers_orchestration.go   请求处理器；编排面先过 manager 闸门再转发
-    auth.go                          会话与登录（::authEnabled；会话 ID 进程内随机签发，12h 滑动过期）
+    auth.go                          会话与登录（::authEnabled；SessionStore 落盘会话表）
     bootstrap_specs.go               首次配置引导的项目表
     bootstrap_runtime.go             运行二进制生成默认配置并改写 YAML
 frontend/src/
-  App.tsx                            外壳：导航、免登录警告徽标与横幅
+  App.tsx                            外壳：导航、免登录警告徽标与横幅（标题 Cupbearer WebUI）
   BootstrapView.tsx                  首次配置引导视图
   OrchestrationView.tsx              编排视图：项目状态、校验、运行进度、部署/回滚入口
   api.ts                             /api/* 调用封装与可用性判定（::isDeployable）
@@ -36,7 +39,7 @@ frontend/src/
 ## 构建与测试
 
 ```bash
-go build -o ./build/hasmv .          # 后端
+go build -o ./build/cupbearer-webui .   # 后端
 go vet ./...
 go test ./...
 
@@ -61,15 +64,16 @@ npm run dev                          # Vite 开发服务器 :5173，代理 /api 
 
 ## 数据形态
 
-- `data/projects.json`：本地部署设置（部署目录、端口），唯一持久化状态；无数据库、无迁移机制。
-- 会话：进程内随机会话 ID，12 小时滑动过期；重启后会话失效。
+- `data/projects.json`：本地部署设置（部署目录、端口）。无数据库、无迁移机制。
+- 会话（`internal/server/auth.go::SessionStore`）：随机会话 ID（32 字节 hex），**服务端永不过期**；落盘 `state.sessions_path`（默认 `./data/sessions.json`，tmp+rename 原子写，目录 0700 / 文件 0600），服务重启后已登录会话仍然有效；路径留空 = 纯内存（测试用）。落盘失败则登录失败回滚（不签发重启即丢的会话）；文件损坏显式告警并降级为空表。浏览器 Cookie `mvs_session` 保留 400 天（浏览器 Max-Age 上限），被清掉后重新登录即可。
+- 回环免登录：`server.loopback_session: true` 且对端确为回环时放行会话门（Cupbearer 受管形态）；`NewRouter` 默认 `SetTrustedProxies(nil)`，`ClientIP()` 恒为直连远端，伪造 `X-Forwarded-For` 无效。
 - 静态回退：未命中路由按静态文件查 `frontend/dist`，回退 `index.html`——因此端点验证必须先核 `Content-Type`（回退是 `text/html`，真实端点是 `application/json`）。
 
 ## HTTP 接口
 
 - `GET /healthz` · `GET /api/healthz`
-- `GET /api/session` · `POST /api/session/login` · `POST /api/session/logout`
-- `GET /api/config`（脱敏）
+- `GET /api/session` · `POST /api/session/login`（请求体 `{"token": "..."}`，常量时间比较 `cupbearer.token`） · `POST /api/session/logout`
+- `GET /api/config`（脱敏，token 的 json 标签为 `-`）
 - `GET /api/projects` · `PUT /api/projects/:name/deployment` · `POST /api/projects/:name/precheck` · `POST /api/projects/:name/initialize`
 - `GET /api/cupbearer/healthz` · `GET /api/cupbearer/manifest` · `GET /api/request-log`
 - `GET /api/orchestration/manifest` · `validation` · `status` · `runs` · `runs/:id`
