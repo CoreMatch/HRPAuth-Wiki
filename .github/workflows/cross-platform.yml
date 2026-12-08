@@ -53,7 +53,9 @@ jobs:
         run: ln -s .vitepress/node_modules node_modules
       - name: Expose VitePress dependencies to the content root on Windows
         if: runner.os == 'Windows'
-        run: New-Item -ItemType Junction -Path node_modules -Target .vitepress/node_modules
+        run: |
+          $target = (Resolve-Path '.vitepress/node_modules').Path
+          New-Item -ItemType Junction -Path node_modules -Target $target
       - run: npm run build
         working-directory: .vitepress
       - uses: actions/upload-artifact@v7
