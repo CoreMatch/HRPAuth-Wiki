@@ -38,5 +38,5 @@ go test ./...
 - `GET /{username}`：CSL profile 查询——经上游 Yggdrasil 接口（`/api/profiles/minecraft`、`/sessionserver/session/minecraft/profile/{uuid}`）转换后按 CSL 协议应答。
 - `GET /textures/{hash}`：纹理转发。
 - 缓存：freecache 内存级，`profile_ttl`（默认 3600s）与 `texture_ttl`（默认 86400s）分级，`max_size_mb` 封顶。
-- 凭据：启动时按 `upstream.client_id/client_secret` 的填写形态决定路径——super 凭据走 `POST /oauth/register` 换取低权限客户端，专用凭据走幂等校验（详见部署者文档的配置表）。
+- 启动时验证专用凭据。如果提供的是 Super 凭据，则通过 `POST /internal/oauth/clients` 为本服务申请专用凭据和所需 scope。已有客户端应注入专用凭据，启动流程不会自动轮换。
 - presence：`presence.name`（HASkinProxy）自报，供 Armorial 服务发现；`sdk.enabled` 控制 SDK 包集成。

@@ -49,15 +49,29 @@ docker run -d --name hrpauth -p 2778:2778 \
 ```
 
   镜像以非 root 用户运行同一二进制，暴露端口 2778；入口脚本（`docker-entrypoint.sh`）可在启动前用环境变量渲染配置模板（`CONFIG_TEMPLATE` / `RENDERED_CONFIG`）。仓库 Dockerfile 仍在，本地构建 `docker build -t hrpauth .` 也可行，但部署引用以已发布镜像为准。
-- 平台编排：整平台由 HA-Cupbearer 仓 `deploy/` 的 Compose 模板一条命令触发（`cp .env.example .env && docker compose up -d --build`），MySQL/Redis 由外部 `.env` 提供；触发后容器的日常监督由 docker 重启策略负责。Cupbearer 的编排定位（裸金属为主线、容器一键触发、含已实现的容器级管理能力）见其部署者文档。
+## 服务客户端凭据
+
+容器部署时，先启动支持配置 v16 的 Core，再签发专用凭据，最后启动依赖服务。使用更新后的镜像摘要，或叠加 Cupbearer 的本地构建配置。上文的旧镜像摘要不包含凭据管理 API。
+
+在 HA-Cupbearer 仓库的 `deploy/` 目录执行。已有 `.env` 应保留，首次部署可从 `.env.example` 创建并填好数据库、Redis 和 Super Client 凭据。
+
+```sh
+docker compose up -d hrpauth
+python3 provision-armorial-clients.py --env-file .env
+docker compose up -d
+```
+
+Core 为 WinnerProxy、HASkinProxy、Yggdrasil API、HASkinLib、SDKHandler 和 MatchCoreArena 签发独立凭据。脚本会验证并复用已有专用凭据，补齐所需 scope。Compose 把专用凭据注入服务进程。裸金属部署可通过进程管理器注入同名环境变量。
+
+已有部署可在旧服务切换前保留旧注册接口。完成迁移后设置 `oauth2.disable_legacy_client_registration: true` 并重启 Core，已有专用 secret 会继续有效，数据库中的明文会改为校验值。随后按能力逐项配置 `oauth2.enforced_ops_scopes`，每次先验证调用方已取得对应 scope。轮换时先部署新凭据，再停用旧凭据。具体 API 见 Armorial Business API。
 
 ## 配置项表
 
-配置在 `config.yaml`，首启自动生成默认值；改动**重启生效**。配置带 `version` 字段，启动时按版本链迁移（`config/migrations.go`）：缺 version 字段直接报错；版本新于代码时告警且不改文件。代码 `config.ConfigVersion` 与部署模板均为 `version: "15"`（v14→v15 为 ygg base_url 修正迁移；清单 `template_version` 已同步，无漂移）。
+配置在 `config.yaml`，首启自动生成默认值；改动**重启生效**。配置带 `version` 字段，启动时按版本链迁移（`config/migrations.go`）：缺 version 字段直接报错；版本新于代码时告警且不改文件。代码和部署模板使用 `version: "16"`。升级会从 Core 配置删除旧的 OAuth 客户端种子，不复制含旧种子的配置备份。
 
 | 段.键 | 默认/示例 | 作用 |
 |---|---|---|
-| `version` | "15" | 配置 schema 版本 |
+| `version` | "16" | 配置 schema 版本 |
 | `server.port` | `:2778` | 监听地址 |
 | `server.cors_origin` | "*" | CORS 来源 |
 | `database.host` / `database.port` | — | MySQL 主机与端口（v12 起 host 只放主机名） |
@@ -83,8 +97,8 @@ docker run -d --name hrpauth -p 2778:2778 \
 | `oauth2.access_token_ttl_sec` / `authorization_code_ttl_sec` / `refresh_token_ttl_sec` | 3600 / 300 / 2592000 | 令牌 TTL |
 | `oauth2.public_client_id` / `public_redirect_uris` | — | 公共客户端 |
 | `oauth2.super_client_id` / `super_client_secret` / `super_client_extra_scopes` | — / — / [] | 内置超级客户端 |
-| `oauth2.service_clients` | 种子列表 | 服务客户端种子：启动时幂等登记（confidential / client_credentials）；已存在的行不覆盖，secret 漂移只告警 |
-| `oauth2.service_scope_allowlist` | 按 presence 名 | 自助注册（`POST /oauth/register`，仅 super client 可发起）的 scope 允许列表 |
+| `oauth2.disable_legacy_client_registration` | 新安装为 `true` | 关闭旧注册 API，并迁移已有专用 secret 的明文 |
+| `oauth2.enforced_ops_scopes` | `[]` | 逐项开启运维 API 的 scope 校验 |
 
 ## 端口与暴露面
 
@@ -97,7 +111,7 @@ docker run -d --name hrpauth -p 2778:2778 \
 - 生产为面板管理（`manager: aapanel`）：启停升级按面板操作；编排器只读不碰。
 - 非面板：直接运行二进制；停止 = SIGTERM。
 - 升级：替换二进制重启；数据库迁移随启动自动执行（golang-migrate）。
-- 回滚：换回旧二进制。注意迁移方向性——回滚前确认旧版本能兼容当前 schema，仓库未声明降级迁移机制。
+- 回滚：在旧版二进制无法识别数据库中的新凭据时，需要恢复兼容版本的配置和数据库备份。
 
 ## 验证
 
@@ -120,4 +134,4 @@ curl -s -X POST http://127.0.0.1:2778/oauth/token \
 | 发信失败，日志拨号 "host:0" | `smtp.port` 写成了带引号的字符串，被解析成 0 | port 写成无引号数字 |
 | 启动报缺 version 字段 | 配置文件没有 `version` | 按报错补 `version`（或恢复备份） |
 | 配置版本新于二进制 | 用旧二进制跑了新配置 | 升级二进制；文件不会被改动（只告警） |
-| 某服务种子客户端没建出来 | `service_clients` 条目的 secret 填成了 super secret（防呆：跳过并告警） | 该服务走自助注册拿独立 secret，或修正种子凭据 |
+| 创建客户端返回 HTTP 409 | 该客户端或凭据 ID 已存在 | 注入已有专用凭据，或显式轮换 |

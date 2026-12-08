@@ -34,8 +34,9 @@ go test ./...
 ## 扩展点与契约
 
 - 健康端点：`GET /health` → `{"status":"ok"}`（`main.go`）。
-- OAuth2：`POST /oauth/token`（client_credentials 等）；`POST /oauth/register` 自助客户端注册——**仅内置 super client 可发起**，scope 受 `oauth2.service_scope_allowlist` 按 presence 名约束。
-- 服务客户端种子：`oauth2.service_clients` 启动时幂等登记（confidential / client_credentials / 非 super）；已存在的行不覆盖，secret 漂移只告警需人工对账。种子 `client_id` 与各服务 presence 自报名逐字一致（WinnerProxy / HRPAuth-Yggdrasil-API / HASkinProxy），因此自助注册 get-or-create 直接命中种子行。
+- OAuth2：`POST /oauth/token` 支持 `client_credentials`。运维通过内置 Super Client 的 HTTP Basic 凭据调用 `POST /internal/oauth/clients` 创建带 scope 的客户端。Core 签发的 secret 只在成功响应中返回一次。
+- `PUT /internal/oauth/clients/{client_id}/scopes` 替换授权范围。`POST /internal/oauth/clients/{client_id}/credentials` 签发另一份凭据，旧凭据可在部署切换后用 `DELETE /internal/oauth/clients/{client_id}/credentials/{credential_id}` 撤销。
+- 运维 API 通过 `oauth2.enforced_ops_scopes` 逐项启用 scope 校验。旧 `/oauth/register` 可临时用于尚未迁移的调用方。关闭旧接口后，Core 会把已有的专用 secret 转换为校验值。
 - 管理面：`manage.token` 凭据。
 - 外部契约以 Armorial Contract 为准（`docs/api/` 错误码与 API 标准）。
 

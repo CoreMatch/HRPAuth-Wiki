@@ -45,7 +45,7 @@ go test ./...
 
 ## 与 Armorial 核心的集成
 
-- 启动凭据解析（`main.go::resolveCoreCredentials`）：`core_api.client_id/client_secret` 若是核心内建 super 客户端，经 `POST /oauth/register`（RFC 7591）换取本服务低权限客户端并丢弃 super 密钥；已是专用客户端则幂等校验复用。任何失败中止启动。
+- 启动时验证专用凭据。如果提供的是 Super 凭据，则通过 `POST /internal/oauth/clients` 为本服务申请专用凭据和所需 scope。已有客户端应注入专用凭据，启动流程不会自动轮换。
 - 认证链：`services/auth_service.go::VerifyCredentials` 先查本地 proxy accounts，再查核心（`/internal/verify-credentials`、`/internal/verify-token`）——核心不可达时仅本地代理账号可登录（standalone 降级）。
 - 启动后后台注册核心（presence/relay/internal key）并上传 SDK 包；孤儿纹理每小时清理一次。
 
