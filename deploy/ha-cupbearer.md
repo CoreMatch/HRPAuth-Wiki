@@ -55,6 +55,22 @@ orchestration:
 - 启用成功标志：启动日志 `orchestration enabled: scan_roots=... tinyvisor=...`。
 - 本服务自身由面板管理（`deploy-manifest.yaml` 声明 `manager: aapanel`），编排器对自身只读；清单预定安装根 `/www/wwwroot/hasd`、二进制 `hasd`。清单注明本服务尚未在生产部署，首次实际部署以现场为准。
 
+### 可选分发节点
+
+只做服务编排的实例可省略 `distribution` 段。启用本实例的 Grail 分发监听器时，在 Cupbearer 的 `config.yaml` 中配置：
+
+```yaml
+distribution:
+  enabled: true
+  config_path: "./grail.yaml"
+  credentials_path: "./credentials.json"
+```
+
+- 顶级原站用 `cupbearer distribution init` 生成节点配置和凭据。`grail.yaml` 里的 `node.role` 为 `root`，发布由 Grail CLI 提交。
+- 下级镜像在 `grail.yaml` 里设 `node.role: mirror`，将 `mirror.upstream_base_url` 指向另一个 Cupbearer 的分发监听器。用直接上游登记的节点身份同步，并在凭据里配置原站根公钥。
+- 重启 Cupbearer 后，WebUI 会显示当前节点角色和监听地址。镜像还会显示直接上游。节点角色在节点配置文件中维护。
+- 已使用 `--distribution-config` 的启动命令可继续使用。需要关闭分发时，可明确设置 `distribution.enabled: false`。
+
 ### 清单 kind 三种形态
 
 - `service`：有自己进程与端口的服务——声明端口、健康端点、依赖、裸金属/容器执行段，是部署流水线的完整对象。
