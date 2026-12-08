@@ -1,0 +1,63 @@
+name: Build wiki
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }}/${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            arch: amd64
+            runner: ubuntu-24.04
+          - os: linux
+            arch: arm64
+            runner: ubuntu-24.04-arm
+          - os: windows
+            arch: amd64
+            runner: windows-2025
+          - os: windows
+            arch: arm64
+            runner: windows-11-arm
+          - os: darwin
+            arch: amd64
+            runner: macos-15-intel
+          - os: darwin
+            arch: arm64
+            runner: macos-26
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: .vitepress/package-lock.json
+      - run: npm ci
+        working-directory: .vitepress
+      - name: Expose VitePress dependencies to the content root
+        if: runner.os != 'Windows'
+        run: ln -s .vitepress/node_modules node_modules
+      - name: Expose VitePress dependencies to the content root on Windows
+        if: runner.os == 'Windows'
+        run: New-Item -ItemType Junction -Path node_modules -Target .vitepress/node_modules
+      - run: npm run build
+        working-directory: .vitepress
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ github.event.repository.name }}-${{ matrix.os }}-${{ matrix.arch }}
+          path: .vitepress/dist/
+          if-no-files-found: error
