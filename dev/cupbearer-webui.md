@@ -5,7 +5,7 @@ order: 2
 tags:
   - cupbearer-webui
   - development
-updatedAt: 2026-12-07
+updatedAt: 2026-12-09
 ---
 
 # Cupbearer-WebUI — 开发
@@ -68,6 +68,13 @@ npm run dev                          # Vite 开发服务器 :5173，代理 /api 
 - 会话（`internal/server/auth.go::SessionStore`）：随机会话 ID（32 字节 hex），**服务端永不过期**；落盘 `state.sessions_path`（默认 `./data/sessions.json`，tmp+rename 原子写，目录 0700 / 文件 0600），服务重启后已登录会话仍然有效；路径留空 = 纯内存（测试用）。落盘失败则登录失败回滚（不签发重启即丢的会话）；文件损坏显式告警并降级为空表。浏览器 Cookie `mvs_session` 保留 400 天（浏览器 Max-Age 上限），被清掉后重新登录即可。
 - 回环免登录：`server.loopback_session: true` 且对端确为回环时放行会话门（Cupbearer 受管形态）；`NewRouter` 默认 `SetTrustedProxies(nil)`，`ClientIP()` 恒为直连远端，伪造 `X-Forwarded-For` 无效。
 - 静态回退：未命中路由按静态文件查 `frontend/dist`，回退 `index.html`——因此端点验证必须先核 `Content-Type`（回退是 `text/html`，真实端点是 `application/json`）。
+
+## 界面国际化（i18n）
+
+- 语言：zh-CN（基线 + 回退）与 en；`i18next` + `react-i18next` + 浏览器检测，手动切换持久化在 localStorage `cupbearer-webui.lang`。命名空间 `common / app / wizard / firstrun / orchestration / api / errors`，静态 JSON 于 `frontend/src/i18n/locales/<lng>/`；键名规范见 `frontend/src/i18n/CONVENTIONS.md`，决策记录见仓库 `knowledge/0011-frontend-i18n.md`。
+- code-first：后端失败信封带稳定 snake_case `code`（不做服务端语言协商）；面板自有数据内嵌文案统一为 `Message{code, params, text}`（`internal/models/message.go`）。`errors` 字典约 587 键/语言，覆盖面板码与上游 `validate_ / preflight_ / discovery_ / dist_ / panel_ / docker_ / run_ / container_ / bootstrap_` 全组。
+- 上游 HA-Cupbearer 为兼容扩展：既有中文字段逐字保留，旁边新增伴生字段（`message_code/message_params`、`detail_code/detail_params`、`error_messages` 等结构化数组）。面板代理层原样透传；前端本地化优先级：顶层 `message_code` > 信封 `code` > `data.code` > 后端原文；伴生数组仅在长度一致时按索引配对，否则回落原文——未知码永不吞细节。
+- 契约同步：MC-Contract `docs/api/error-codes.md` 前缀组登记，`ha-cupbearer.yaml` 1.16.0 记录全部伴生字段。
 
 ## HTTP 接口
 
