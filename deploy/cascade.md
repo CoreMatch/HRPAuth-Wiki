@@ -104,17 +104,24 @@ cp config.example.yaml config.yaml
 | `room_snapshot_interval_sec` | 5 | 房间快照刷新间隔 |
 | `pending_session_timeout_sec` | 5 | pending 会话超时 |
 
-注：`jump_port` 与 `public_game_host` 在 `config.example.yaml` 中未列出，字段以 `internal/config/config.go::JumpPort` / `::PublicGameHost` 为准。
+### 正式短码与官方大厅
+
+`publication.base_url` 和 `publication.token` 指向已获授权、能够为原版客户端注册短码和发布大厅条目的服务。为每个发布房间配置 `publication.rooms[]` 的 `backend_id`、`room_code` 和 `code_port`。需要大厅条目时，再配置独立的 `lobby_port`。这些 TCP 端口必须各不相同，原版客户端使用 `public_game_host` 和相应端口进入 Cascade。
+
+Avalon 上的 `cascadeExternalRoomAccess` 开启后，默认只发布短码。`cascadeRoomExternalAccess` 可按房间覆盖为 `disabled`、`code-only` 或 `code-and-lobby`。配置大厅模式时，缺少可用的大厅端口只影响大厅条目。Cascade 在发布服务确认绑定之后才显示短码。租约过期时，短码和大厅端口停止接收该房间的新连接。
+
+首次上线时，用原版客户端在仅短码模式输入短码进房，并确认官方大厅没有该房间。切到大厅模式后，再分别点击大厅条目和输入短码，确认两条路径都经 Cascade 进入同一个预期房间。
 
 ## 端口与暴露面
 
 | 端口 | 用途 | 暴露 |
 |---|---|---|
-| 游戏口（默认 :5123） | RW 客户端连入 | **公网**（玩家唯一入口） |
+| 游戏口（默认 :5123） | RW 客户端连入 | **公网** |
 | 跳转端口（各后端 `jump_port`） | `/goto` 重连落点，直通对应后端 | **公网**（每个需要被跳入的后端一个） |
+| 发布端口（`code_port`、`lobby_port`） | 正式短码与大厅条目的房间入口 | **公网**（按房间和模式配置） |
 | 管理 HTTP（默认 :8080） | `/healthz`、`/readyz`、`/api/*` | 仅回环（`deploy-manifest.yaml` 声明 `exposure: loopback`） |
 
-防火墙口径：**只有代理的游戏口与跳转端口对外**；后端游戏口只需对代理可达，不对玩家开放。
+防火墙只开放 Cascade 的游戏口、跳转端口及已配置的发布端口。Avalon 的游戏口和控制面仅向 Cascade 开放。
 
 ## 启动 / 停止 / 升级 / 回滚
 
