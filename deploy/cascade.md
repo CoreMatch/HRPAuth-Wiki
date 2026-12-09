@@ -104,6 +104,12 @@ cp config.example.yaml config.yaml
 | `room_snapshot_interval_sec` | 5 | 房间快照刷新间隔 |
 | `pending_session_timeout_sec` | 5 | pending 会话超时 |
 
+### 命令切换
+
+先部署支持共享命令目录的 Cascade 和 Avalon 版本。通过 Cupbearer 部署时，用 `orchestration.overrides.<项目>.service_version` 指定本次发布的版本，保留上一版本供回滚。Avalon 带 helper 的部署应以 `/v1/health` 返回 200 为就绪条件。
+
+为 Cascade 配置 Redis、Armorial 服务账号和玩家注册地址，并先确认测试账号能够登录。切换时配对启用 Cascade 的 `require_chat_sign_in`、`command_cutover` 与 Avalon 的 `commandCutover`。Avalon 的健康响应应包含匹配的 `playerCommandCatalog` 摘要，Cascade 的 `/readyz` 应返回 200。需要撤回切换时，配对关闭两端的命令切换开关。
+
 ### 正式短码与官方大厅
 
 `publication.base_url` 和 `publication.token` 指向已获授权、能够为原版客户端注册短码和发布大厅条目的服务。为每个发布房间配置 `publication.rooms[]` 的 `backend_id`、`room_code` 和 `code_port`。需要大厅条目时，再配置独立的 `lobby_port`。这些 TCP 端口必须各不相同，原版客户端使用 `public_game_host` 和相应端口进入 Cascade。
