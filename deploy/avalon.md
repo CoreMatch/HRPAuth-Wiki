@@ -121,6 +121,8 @@ backends:
 
 启用 `commandCutover` 时，填写 `directChatSignInURL`，让直连玩家能找到注册和登录入口。启用了 Cascade 网关的 Avalon 必须使用 `ip` 或 `pinned`，并将信任范围限定为负责校验玩家登录的 Cascade 实例。通过网关的玩家由 Cascade 校验登录，Avalon 在身份绑定时校验双方的命令目录摘要。
 
+Rusted Warfare 1.15 原版客户端的战斗房 `Start` 和 `+New AI` 按钮通过聊天发送 `-qc -start` 和 `-qc -addai`。切换后这两条消息按普通聊天处理。具备相应房间权限的玩家可以在聊天框使用 `/start` 和 `/addai`。对局内的单位移动通过游戏操作包传输，切换后可以照常使用。
+
 大厅后端：加 `"cascadeLobby": true`——起引擎、建房、允许连入停留，但永不开局，拒绝客户端 `/start`；Cascade 侧把它配为 `default_backend_id`。模组房同样用大厅模式（启动只建房，玩家进入后才开局）。
 
 配置非法（未知档位、坏 IP/CIDR、坏指纹、`ip` 档空白名单、`pinned` 档缺 TLS 或指纹）时启动直接失败，不静默降级。
