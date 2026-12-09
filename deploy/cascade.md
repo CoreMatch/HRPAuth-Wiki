@@ -110,6 +110,10 @@ cp config.example.yaml config.yaml
 
 为 Cascade 配置 Redis、Armorial 服务账号和玩家注册地址，并先确认测试账号能够登录。切换时配对启用 Cascade 的 `require_chat_sign_in`、`command_cutover` 与 Avalon 的 `commandCutover`。Avalon 的健康响应应包含匹配的 `playerCommandCatalog` 摘要，Cascade 的 `/readyz` 应返回 200。需要撤回切换时，配对关闭两端的命令切换开关。
 
+Armorial 启用操作权限检查时，Cascade 的服务账号用 `ops.credentials.verify` 验证玩家登录，用 `ops.presence.key` 获取服务密钥。启用了 SDK 上传时，还需授予 `ops.sdk.write`。新建服务凭据使用 Armorial 的 `POST /internal/oauth/clients`。
+
+游戏内 `/claim` 仅适用于 Armorial 允许无验证码注册的部署。要求验证码的部署中，玩家在配置的注册页面完成验证码，再回游戏使用 `/login`。
+
 ### 正式短码与官方大厅
 
 `publication.base_url` 和 `publication.token` 指向已获授权、能够为原版客户端注册短码和发布大厅条目的服务。为每个发布房间配置 `publication.rooms[]` 的 `backend_id`、`room_code` 和 `code_port`。需要大厅条目时，再配置独立的 `lobby_port`。这些 TCP 端口必须各不相同，原版客户端使用 `public_game_host` 和相应端口进入 Cascade。
