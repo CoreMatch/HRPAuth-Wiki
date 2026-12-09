@@ -77,6 +77,7 @@ Core 为 WinnerProxy、HASkinProxy、Yggdrasil API、HASkinLib、SDKHandler 和 
 | `database.host` / `database.port` | — | MySQL 主机与端口（v12 起 host 只放主机名） |
 | `database.db_name` / `database.user` / `database.password` | — | 数据库名与凭 |
 | `database.charset` | utf8mb4 | 字符集 |
+| `database.migrations_table` | `schema_migrations` | Armorial 记录数据库迁移的表名。已存在旧迁移记录的部署可使用独立表，例如 `armorial_core_schema_migrations`。切换前需验证现有表结构与当前基线兼容，并备份数据库。 |
 | `database.retry_interval_sec` | 3 | 连接失败重试间隔 |
 | `database.max_retries` | 5 | 单轮最大重试次数 |
 | `database.next_round_delay_min` | 5 | 轮间等待分钟数（0 = 不再重试） |
