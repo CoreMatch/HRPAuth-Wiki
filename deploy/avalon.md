@@ -54,7 +54,7 @@ avalon-<version>-linux-<arch>/
     └── gameData/          # 游戏数据（引擎必需，勿删）
 ```
 
-首次启动会询问是否初始化 WEB 面板（任选其一），随后自动执行 `defStartCommand`（默认 `start`）：加载游戏内核 → 监听 `port`（默认 5123）。日志出现 `Start listening ...` 即就绪。
+首次启动会询问是否初始化 WEB 面板（任选其一），随后自动执行 `defStartCommand`（默认 `/start`）：加载游戏内核 → 监听 `port`（默认 5123）。日志出现 `Start listening ...` 即就绪。
 
 ### 自行构建 helper（没有现成 jar 时）
 
@@ -139,7 +139,7 @@ Rusted Warfare 1.15 原版客户端的战斗房 `Start` 和 `+New AI` 按钮通�
 | `serverName` | "Avalon" | 服务器名 |
 | `subtitle` | "" | 副标题，留空用地图名 |
 | `log` | "WARN" | 日志级别 |
-| `defStartCommand` | "start" | 启动后自动执行的控制台命令 |
+| `defStartCommand` | "/start" | 启动后自动执行的控制台命令。开启命令切换后须以 `/` 开头。 |
 | `autoUpList` | false | 启动后自动上报 RW 官方列表 |
 | `uplistEnable` | true | 自报总开关；false 拦截 uplist/toup/tonp，与 cascadeEnable 无关 |
 | `webPort` | 0 | WEB 面板端口，0 = 不开 |
