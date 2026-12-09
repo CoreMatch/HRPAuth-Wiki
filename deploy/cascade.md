@@ -74,6 +74,9 @@ cp config.example.yaml config.yaml
 | `read_timeout_sec` | 90 | 读超时 |
 | `max_connections` | 0 | 连接数上限，0 = 不限制 |
 | `chat_rate_limit` | 5 | 聊天速率限制 |
+| `require_chat_sign_in` | false | 由 Armorial 验证账号，使用 Redis 保存登录状态；聊天或执行命令前须登录 |
+| `chat_registration_url` | — | 启用登录门槛时必填，填写玩家可访问的注册页面 |
+| `command_cutover` | false | 要求启用登录门槛，并仅向命令目录摘要匹配的 Avalon 后端转发 |
 
 ### 后端与传输
 
