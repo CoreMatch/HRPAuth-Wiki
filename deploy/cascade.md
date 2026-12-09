@@ -106,9 +106,9 @@ cp config.example.yaml config.yaml
 
 ### 命令切换
 
-先部署支持共享命令目录的 Cascade 和 Avalon 版本。通过 Cupbearer 部署时，用 `orchestration.overrides.<项目>.service_version` 指定本次发布的版本，保留上一版本供回滚。Avalon 带 helper 的部署应以 `/v1/health` 返回 200 为就绪条件。
+先部署支持共享命令目录的 Cascade 和 Avalon 版本。通过 Cupbearer 部署时，在清单的 `baremetal.artifact.local_versions` 登记产物，再用部署请求的 `target_versions` 选定版本，保留上一版本供回滚。生产 Avalon 带 helper，以 `/v1/health` 返回 200 为就绪条件。
 
-为 Cascade 配置 Redis、Armorial 服务账号和玩家注册地址，并先确认测试账号能够登录。切换时配对启用 Cascade 的 `require_chat_sign_in`、`command_cutover` 与 Avalon 的 `commandCutover`。Avalon 的健康响应应包含匹配的 `playerCommandCatalog` 摘要，Cascade 的 `/readyz` 应返回 200。需要撤回切换时，配对关闭两端的命令切换开关。
+为 Cascade 配置 Redis、Armorial 服务账号和玩家注册地址，并先确认测试账号能够登录。切换时配对启用 Cascade 的 `require_chat_sign_in`、`command_cutover` 与 Avalon 的 `commandCutover`。Avalon 的健康响应应包含匹配的 `playerCommandCatalog` 摘要，Cascade 的 `/readyz` 应返回 200。需要撤回切换时，先恢复两端的配置备份，再重启或回滚对应版本。
 
 Armorial 启用操作权限检查时，Cascade 的服务账号用 `ops.credentials.verify` 验证玩家登录，用 `ops.presence.key` 获取服务密钥。启用了 SDK 上传时，还需授予 `ops.sdk.write`。新建服务凭据使用 Armorial 的 `POST /internal/oauth/clients`。
 
@@ -135,7 +135,7 @@ Avalon 上的 `cascadeExternalRoomAccess` 开启后，默认只发布短码。`c
 
 ## 启动 / 停止 / 升级 / 回滚
 
-- 编排形态：进程归 Tinyvisor，部署/回滚经 HA-Cupbearer（`POST /api/v1/deploy/run` / `/rollback`）。清单预定安装根 `/www/wwwroot/casc`、二进制 `cascade`；清单注明生产尚未部署，首次实际部署以现场为准。
+- 生产形态：部署和回滚经 HA-Cupbearer（`POST /api/v1/deploy/run` 和 `/rollback`）。安装根为 `/www/wwwroot/casc`，二进制为 `cascade`。
 - 独立运行：`./build/cascade`（读工作目录的 `config.yaml`）；停止 = SIGTERM。
 - 升级：替换二进制即可，迁移随启动自动执行。数据库 schema 的回滚语义仓库未声明——回退旧二进制前先确认 schema 兼容性。
 

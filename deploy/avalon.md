@@ -17,7 +17,7 @@ Avalon 是 Rusted Warfare 游戏服务端，Go 运行时主体 + 外置 Java 引
 | 独立分发包 | 带 `avalon-helper.jar` | 完整：握手、房间、命令、真实开局 |
 | 无 helper | 不配置 `gameHelperPath` | 握手、房间/玩家管理、命令、Relay；开局返回 `game: no simulation backend available` |
 
-当前部署清单（`deploy-manifest.yaml`）声明的是无 helper 形态：能启动、健康检查过、不能开局；接入 helper 后形态变更，清单必须同步更新。
+仓库部署清单（`deploy-manifest.yaml`）描述无 helper 形态。生产 Cupbearer 清单使用带 helper 的形态，要求 `/v1/health` 返回 200。
 
 ## 运行前提
 
