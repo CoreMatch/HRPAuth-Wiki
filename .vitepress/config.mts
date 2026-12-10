@@ -61,6 +61,7 @@ export default defineConfig({
             { text: 'HA-Cupbearer', link: '/deploy/ha-cupbearer' },
             { text: 'Cupbearer-WebUI', link: '/deploy/cupbearer-webui' },
             { text: 'Armorial', link: '/deploy/armorial' },
+            { text: 'BotBridge', link: '/deploy/botbridge' },
             { text: 'HASkinProxy', link: '/deploy/haskinproxy' },
             { text: 'WinnerProxy', link: '/deploy/winnerproxy' },
             { text: 'MatchCoreArena-Server', link: '/deploy/matchcorearena-server' },
