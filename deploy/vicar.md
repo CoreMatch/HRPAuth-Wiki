@@ -12,8 +12,8 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 | --- | --- | --- |
 | QQ 群 | `/vicar` 或只 @ Vicar | 查看本群可用指令和网页面板 |
 | QQ 群 | `/mc status`、`/ha status` | 查看本群已配置的 Minecraft 或 HA 服务状态 |
-| QQ 群 | `/vicar 绑定` | 打开链接登录 Armorial，再回原群发送网页显示的确认指令 |
-| QQ 群 | `/vicar 确认 网页确认码` | 完成当前 QQ 与 Armorial 账号绑定 |
+| QQ 群 | `/vicar 绑定` | 获取绑定链接，打开链接登录 Armorial，生成 8 位数字口令 |
+| QQ 群 | @ Vicar 并输入 8 位口令，或 `/vicar 确认 口令` | 用发起绑定的 QQ 在原群提交口令，完成绑定 |
 | QQ 群 | `/vicar 解绑` | 解除当前 QQ 的绑定 |
 | QQ 群 | `/vicar 皮肤` | 查看绑定角色从正面开始循环旋转的 GIF，也可打开回复里的预览链接 |
 | QQ 群 | `/vicar 喊话 内容` | 已开启互喊时，向 Minecraft 公开喊话 |
@@ -22,7 +22,7 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 
 原有 `/bb` 指令仍可使用。
 
-同一个 QQ 机器人下，QQ 与 Armorial 账号一对一绑定。Vicar 以绑定时的默认 Minecraft 角色作为皮肤来源，每次预览读取该角色的最新皮肤。切换默认角色后，再发一次 `/vicar 绑定` 可同步新角色。私聊链接有效期为 5 分钟，绑定与 GIF 链接有效期为 10 分钟。皮肤 GIF 链接可以转发，打开链接无需登录。
+同一个 QQ 机器人下，QQ 与 Armorial 账号一对一绑定。绑定口令只可使用一次，截止时间以网页显示为准。有效期从 Vicar 发出绑定链接时起算，最长 10 分钟。Vicar 以绑定时的默认 Minecraft 角色作为皮肤来源，每次预览读取该角色的最新皮肤。切换默认角色后，再发一次 `/vicar 绑定` 可同步新角色。私聊链接有效期为 5 分钟，GIF 链接有效期为 10 分钟。皮肤 GIF 链接可以转发，打开链接无需登录。
 
 ## 部署账号绑定和皮肤预览
 
