@@ -30,22 +30,22 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 
 ### 现有生产环境一键发布
 
-在 HA 工作区的 Vicar 仓库运行以下命令。发布使用 Vicar 和 Armorial Core 的 `main`，以及 Armorial WebUI 的 `104` 分支。CI 运行机需要能通过 SSH 访问宝塔主机，并有 Git、Go、tar 和 SSH 客户端。
+在 HA 工作区的 [Vicar](https://github.com/CoreMatch/Vicar) 仓库运行以下命令。发布从 [Vicar-QQ](https://github.com/CoreMatch/Vicar-QQ)、[Vicar-MC](https://github.com/CoreMatch/Vicar-MC)、[Vicar-Armorial](https://github.com/CoreMatch/Vicar-Armorial) 和 Armorial Core 取 `main`，从 Armorial WebUI 取 `104`。Linux amd64 构建机需要通过 SSH 访问宝塔主机，并配有 Git、Go、C 编译器、tar 和 SSH 客户端。
 
 ```sh
 ./scripts/deploy-production.sh --check
 ./scripts/deploy-production.sh --apply
 ```
 
-`--check` 检查正在运行的版本、宝塔启动器、SQLite 配置路径和 SDKHandler。`--apply` 构建 Core，测试 Vicar，先更新 Core 和状态服务，再更新 QQ Bridge，最后等 SDKHandler 发布包含新版 Vicar SDK 的 WebUI。脚本沿用原有 SQLite 文件和 QQ 凭据。首次启用账号语言查询时，会为 Vicar 签发仅含 `ops.users.read` 的独立凭据。
+`--check` 检查正在运行的版本、服务启动器、SQLite 配置路径和 SDKHandler。`--apply` 构建 Core 和三个 Go 服务，先更新 Core 和状态服务，再更新 QQ Bridge，最后等 SDKHandler 发布包含新版 Vicar SDK 的 WebUI。首次迁移会按角色停止原宝塔 Node 进程，启用 `vicar-go@ha.service`、`vicar-go@mc.service` 和 `vicar-go@bridge.service`。三个服务以原服务账号运行，使用原有 `/etc/vicar` 配置、凭据和 SQLite 文件。首次启用账号语言查询时，会为 Vicar 签发仅含 `ops.users.read` 的独立凭据。
 
-SSH 默认为 `root@www.lan`，可用 `VICAR_DEPLOY_SSH` 切换目标或 SSH 别名。脚本会在构建前连接并执行预检，交互终端可以输入 SSH 密码。非交互 CI 可使用 SSH 密钥，也可通过环境变量 `SSHPASS` 让 `sshpass` 登录。发布失败时，脚本尝试复原已切换的版本及 SDK，已执行的数据库迁移保留。旧版 SDK 和版本记录保存在生产机的 `/www/wwwroot/vicar/deploy-backups/`。
+SSH 默认为 `root@www.lan`，可用 `VICAR_DEPLOY_SSH` 切换目标或 SSH 别名。脚本会在构建前连接并执行预检，交互终端可以输入 SSH 密码。非交互 CI 可使用 SSH 密钥，也可通过环境变量 `SSHPASS` 让 `sshpass` 登录。发布失败时，脚本尝试复原已切换的版本及 SDK。回退到旧版时会停用 Go systemd 实例并重新启动宝塔进程，已执行的数据库迁移保留。Go 服务日志可用 `journalctl -u vicar-go@bridge` 查看。旧版 SDK 和版本记录保存在生产机的 `/www/wwwroot/vicar/deploy-backups/`。
 
 ### 初次部署
 
-1. 先添加下方的反向代理路由，再更新 [Vicar](https://github.com/CoreMatch/Vicar)。Node.js 24 下执行 `npm ci`。升级时继续使用现有配置所指向的 SQLite 文件和现有 `source` 值。
+1. 先添加下方的反向代理路由。分别在 Vicar-QQ、Vicar-MC 和 Vicar-Armorial 构建 `./cmd/vicar-qq`、`./cmd/vicar-mc` 和 `./cmd/vicar-ha`，用各角色的 JSON 配置启动对应二进制。升级时先停止持有数据库的旧进程，再启动对应 Go 进程。继续使用现有 SQLite 文件和 `source` 值。
 2. 保留现有 QQ app 和测试群配置。参考 `config/vicar.example.json`，添加 `accounts`，将 `panelURL` 填为 Armorial 站点的 HTTPS `/vicar` 路径。`armorialURL` 指向 Armorial Core，`yggdrasilURL` 指向 HRPAuth-Yggdrasil-API。两项都填写服务基址，例如分别填 `http://127.0.0.1:2778` 和 `http://127.0.0.1:2770`。未添加 `accounts` 时，现有状态指令仍可运行。
-3. 在 Vicar 源码目录，将带 `ops.sdk.write` 的 Armorial 服务令牌注入 `ARMORIAL_SDK_TOKEN`，运行 `npm run sdk:upload -- <Armorial Core base URL>`。该命令打包并向 Armorial Core 上传 Vicar SDK。更新已上传的包时，先构建新版归档，再用 Armorial 的 SDK 管理接口删除旧的 `vicar` 包并重新上传。
+3. 在 Vicar-Armorial 根目录运行 `tar -czf vicar-sdk.tar.gz manifest.json src`。将带 `ops.sdk.write` 的 Armorial 服务令牌注入 `ARMORIAL_SDK_TOKEN`，使用 `go run ./cmd/vicar-sdk-upload https://armorial.example.com vicar-sdk.tar.gz` 上传 SDK，URL 填 Armorial Core 基址。更新已上传的包时，先构建新版归档，再用 Armorial 的 SDK 管理接口删除旧的 `vicar` 包并重新上传。
 4. SDK 上传后，再更新 HA-WebUI-SDKHandler 使用的 Armorial WebUI 模板。等待聚合构建成功并发布。站点上的 `/vicar` 和 `/botbridge` 走 WebUI 的 SPA 路由，SDK 会将旧面板链接跳到 `/vicar` 并保留票据。跨主机的后端连接使用 HTTPS。
 5. 在已有测试群发 `/vicar 帮助`，完成一次绑定并检查 `/vicar 皮肤`。QQ 的图片文档列出 PNG 和 JPG。若客户端不播放 GIF，打开同条回复的短期链接即可播放。
 
@@ -70,7 +70,7 @@ SQLite 保存账号绑定、短期会话、GIF 分享和待投递消息。保留
 
 ## 为测试群开启互喊
 
-1. 从 Vicar 源码目录执行 `mvn -f velocity/pom.xml package`，将 `velocity/target/vicar-velocity-1.0.0.jar` 放到 Velocity 3.4 的 `plugins/`。升级时先移走旧的 `botbridge-velocity-1.0.0.jar`。Vicar 首次启动时会把已有的 `plugins/botbridge/chat.properties` 复制到 `plugins/vicar/chat.properties`，新安装则生成默认配置。
+1. 从 Vicar-MC 根目录执行 `mvn package`，将 `target/vicar-velocity-1.0.0.jar` 放到 Velocity 3.4 的 `plugins/`。升级时先移走旧的 `botbridge-velocity-1.0.0.jar`。Vicar 首次启动时会把已有的 `plugins/botbridge/chat.properties` 复制到 `plugins/vicar/chat.properties`，新安装则生成默认配置。
 2. 设置 Velocity 配置里的 `enabled=true`、目标群别名 `destination=community`、`bridge-url` 和 `token-env=MC_CHAT_TOKEN`。可在 `servers` 填写逗号分隔的 Velocity 后端名来限定收发范围。留空表示当前代理的所有后端。一组只配置一个轮询插件实例。
 3. 在 Vicar 同一个群上配置 `"chat": {"enabled": true, "tokenEnv": "MC_CHAT_TOKEN"}`，给两个进程注入同一独立凭据，再重启。其他群的启用状态由各自配置决定。现有 `/v1/messages`、`/v1/commands` 和以群别名区分的插件接口走私有网络。
 4. 用测试玩家验证群喊话、网页悄悄话和服内 `/vicar qq`。普通群聊和服内聊天不会被转发。关闭互喊时，将群配置和 Velocity 的 `enabled` 改回 `false` 后重启。
