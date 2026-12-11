@@ -34,12 +34,12 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 
 ```sh
 ./scripts/deploy-production.sh --check
-./scripts/deploy-production.sh --apply
+./scripts/deploy-production.sh --apply-vicar
 ```
 
-`--check` 检查正在运行的版本、服务启动器、SQLite 配置路径和 SDKHandler。`--apply` 构建 Core 和三个 Go 服务，先更新 Core 和状态服务，再更新 QQ Bridge，最后等 SDKHandler 发布包含新版 Vicar SDK 的 WebUI。首次迁移会按角色停止原宝塔 Node 进程，启用 `vicar-go@ha.service`、`vicar-go@mc.service` 和 `vicar-go@bridge.service`。三个服务以原服务账号运行，使用原有 `/etc/vicar` 配置、凭据和 SQLite 文件。首次启用账号语言查询时，会为 Vicar 签发仅含 `ops.users.read` 的独立凭据。
+`--check` 检查 Vicar 进程、aaPanel 项目和 SQLite 配置。`--apply-vicar` 构建并切换三个 Go 服务，适用于现有 WebUI SDK 内容相同的发布。需要同时更新 Armorial Core、SDK 或 WebUI 时运行 `--apply`。首次迁移先备份 SQLite 和旧 aaPanel 项目，再按 HA、MC、QQ Bridge 的顺序切换。新服务注册在 aaPanel 的 Go 项目下，名称分别为 `vicar_go_ha`、`vicar_go_mc` 和 `vicar_go_bridge`。三个项目均以 `botbridge` 运行，使用原有 `/etc/vicar` 配置、凭据、SQLite 和监听端口。全部就绪后移除旧 Node 项目。
 
-SSH 默认为 `root@www.lan`，可用 `VICAR_DEPLOY_SSH` 切换目标或 SSH 别名。脚本会在构建前连接并执行预检，交互终端可以输入 SSH 密码。非交互 CI 可使用 SSH 密钥，也可通过环境变量 `SSHPASS` 让 `sshpass` 登录。发布失败时，脚本尝试复原已切换的版本及 SDK。回退到旧版时会停用 Go systemd 实例并重新启动宝塔进程，已执行的数据库迁移保留。Go 服务日志可用 `journalctl -u vicar-go@bridge` 查看。旧版 SDK 和版本记录保存在生产机的 `/www/wwwroot/vicar/deploy-backups/`。
+SSH 默认为 `root@www.lan`，可用 `VICAR_DEPLOY_SSH` 切换目标或 SSH 别名。脚本会在构建前连接并执行预检，交互终端可以输入 SSH 密码。非交互 CI 可使用 SSH 密钥，也可通过环境变量 `SSHPASS` 让 `sshpass` 登录。切换失败时，脚本尝试通过 aaPanel 恢复已切换的角色，已执行的数据库迁移保留。可在 aaPanel 的 Go 项目页启停服务、查看运行状态和日志。服务器上的运行日志位于 `/www/wwwlogs/go/vicar_go_*.log`。SQLite、旧项目配置和版本记录保存在 `/www/wwwroot/vicar/deploy-backups/`。
 
 ### 初次部署
 
