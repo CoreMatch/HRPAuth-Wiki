@@ -20,9 +20,11 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 | QQ 群 | `/vicar 私聊 玩家名` | 已开启互喊时，用已绑定的 Armorial 账号打开链接，在网页输入悄悄话正文 |
 | Minecraft | `/vicar qq 内容` | 已开启互喊时，向对应 QQ 群公开喊话 |
 
-原有 `/bb` 指令仍可使用。
+原有 `/bb` 指令仍可使用。Vicar 也接受英文指令，例如 `/vicar help`、`/vicar bind` 和 `/vicar skin`。
 
-同一个 QQ 机器人下，QQ 与 Armorial 账号一对一绑定。绑定口令只可使用一次，截止时间以网页显示为准。有效期从 Vicar 发出绑定链接时起算，最长 10 分钟。Vicar 以绑定时的默认 Minecraft 角色作为皮肤来源，每次预览读取该角色的最新皮肤。切换默认角色后，再发一次 `/vicar 绑定` 可同步新角色。私聊链接有效期为 5 分钟，GIF 链接有效期为 10 分钟。皮肤 GIF 链接可以转发，打开链接无需登录。
+同一个 QQ 机器人下，QQ 与 Armorial 账号一对一绑定。绑定口令只可使用一次，截止时间以网页显示为准。有效期从 Vicar 发出绑定链接时起算，最长 10 分钟。配置 `accounts.profileLookup` 后，预览每次查询 Armorial 当前的默认 Minecraft 角色。其他部署继续预览绑定时所选角色的最新皮肤。私聊链接有效期为 5 分钟，GIF 链接有效期为 10 分钟。皮肤 GIF 链接可以转发，打开链接无需登录。
+
+登录 Armorial 后可通过网页导航栏切换账号语言。启用了账号查询的 Vicar 会用所绑定账号的语言回复，偏好变更最多缓存 30 秒。未绑定、账号未设置语言或查询失败时，使用群默认语言。支持 `zh-CN` 和 `en`，缺省为 `zh-CN`。
 
 ## 部署账号绑定和皮肤预览
 
@@ -48,6 +50,8 @@ ProxyPassMatch "^/(?:vicar|botbridge)/(v1/(?:bindings/claim|chat/whispers|skin-p
 ```
 
 SQLite 保存账号绑定、短期会话、GIF 分享和待投递消息。保留并备份数据库文件。可选在 `accounts.redisURLEnv` 填写配置 Redis URL 的环境变量名，例如 `VICAR_REDIS_URL`。Redis 只缓存渲染结果，服务失联时仍可渲染。Vicar 不保存 Armorial 登录令牌。
+
+升级双语支持时，先更新 Armorial Core 并应用账号语言迁移，再更新 WebUI。给 `accounts.profileLookup` 配置拥有 `ops.users.read` 的 OAuth2 服务客户端。MC 和 HA 状态服务应先于 QQ Bridge 升级，以便接收英文状态请求。Bridge 的 `groups.<群别名>.locale` 决定回复的回退语言，MC 和 HA 状态服务在配置的 `destination` 群主动发通知时使用各自配置的 `locale`。这几个位置应填写同一个群的默认语言。
 
 ## 为测试群开启互喊
 
