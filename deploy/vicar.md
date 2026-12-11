@@ -26,10 +26,11 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 
 ## 部署账号绑定和皮肤预览
 
-1. 先添加下方的反向代理路由，再更新 [Vicar](https://github.com/CoreMatch/Vicar) 和 Armorial WebUI。Node.js 24 下执行 `npm ci`。升级时继续使用现有配置所指向的 SQLite 文件和现有 `source` 值。
+1. 先添加下方的反向代理路由，再更新 [Vicar](https://github.com/CoreMatch/Vicar)。Node.js 24 下执行 `npm ci`。升级时继续使用现有配置所指向的 SQLite 文件和现有 `source` 值。
 2. 保留现有 QQ app 和测试群配置。参考 `config/vicar.example.json`，添加 `accounts`，将 `panelURL` 填为 Armorial 站点的 HTTPS `/vicar` 路径。`armorialURL` 指向 Armorial Core，`yggdrasilURL` 指向 HRPAuth-Yggdrasil-API。两项都填写服务基址，例如分别填 `http://127.0.0.1:2778` 和 `http://127.0.0.1:2770`。未添加 `accounts` 时，现有状态指令仍可运行。
-3. 在 Armorial 站点上让 `/vicar` 和 `/botbridge` 走 WebUI 的 SPA 路由。WebUI 会将旧面板链接跳到 `/vicar` 并保留链接中的票据。跨主机的后端连接使用 HTTPS。
-4. 在已有测试群发 `/vicar 帮助`，完成一次绑定并检查 `/vicar 皮肤`。QQ 的图片文档列出 PNG 和 JPG。若客户端不播放 GIF，打开同条回复的短期链接即可播放。
+3. 在 Vicar 源码目录，将带 `ops.sdk.write` 的 Armorial 服务令牌注入 `ARMORIAL_SDK_TOKEN`，运行 `npm run sdk:upload -- <Armorial Core base URL>`。该命令打包并向 Armorial Core 上传 Vicar SDK。更新已上传的包时，先构建新版归档，再用 Armorial 的 SDK 管理接口删除旧的 `vicar` 包并重新上传。
+4. SDK 上传后，再更新 HA-WebUI-SDKHandler 使用的 Armorial WebUI 模板。等待聚合构建成功并发布。站点上的 `/vicar` 和 `/botbridge` 走 WebUI 的 SPA 路由，SDK 会将旧面板链接跳到 `/vicar` 并保留票据。跨主机的后端连接使用 HTTPS。
+5. 在已有测试群发 `/vicar 帮助`，完成一次绑定并检查 `/vicar 皮肤`。QQ 的图片文档列出 PNG 和 JPG。若客户端不播放 GIF，打开同条回复的短期链接即可播放。
 
 Armorial 与 Vicar 同机时，可使用以下 Nginx 路由。旧 API 路径在升级期间也直接转发，以兼容旧 WebUI 和已发出的 GIF 链接。
 
