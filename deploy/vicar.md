@@ -4,7 +4,7 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 
 ## 玩家指令
 
-在 QQ 群里发送 `/vicar` 或只 @ Vicar，即可打开本群的面板，直接看到已配置的 MC 和 HA 服务状态。`/vicar 帮助` 和 `/菜单` 也可打开面板。绑定和皮肤指令可一键发送。确认绑定、喊话和私聊会先填入指令，补齐参数后发送。解除绑定也会先填入指令，等用户手动发送。QQ 拒绝按钮卡片时，Vicar 会用纯文字回复服务状态和可用操作。
+在 QQ 群里发送 `/vicar` 或只 @ Vicar，即可打开本群的面板，直接看到已配置的 MC 和 HA 服务状态。`/vicar 帮助` 和 `/菜单` 也可打开面板。绑定和皮肤指令可一键发送。确认绑定、喊话和私聊会先填入指令，补齐参数后发送。QQ 拒绝按钮卡片时，Vicar 会用纯文字回复服务状态和可用操作。
 
 手动发指令时，可以发送斜杠指令（例如 `/vicar 皮肤`、`/mc status`），也可以 @ Vicar 并输入指令（例如 `皮肤`、`mc status`）。群里直接发送斜杠指令需要开启 QQ 全量群消息接收。
 
@@ -14,7 +14,7 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 | QQ 群 | `/mc status`、`/ha status` | 查看本群已配置的 Minecraft 或 HA 服务状态 |
 | QQ 群 | `/vicar 绑定` | 获取绑定链接，打开链接登录 Armorial，生成 8 位数字口令 |
 | QQ 群 | @ Vicar 并输入 8 位口令，或 `/vicar 确认 口令` | 用发起绑定的 QQ 在原群提交口令，完成绑定 |
-| QQ 群 | `/vicar 解绑` | 解除当前 QQ 的绑定 |
+| Vicar 网页面板 | 登录 Armorial，选择「解除 QQ 绑定」 | 解除当前 Armorial 账号的 QQ 绑定 |
 | QQ 群 | `/vicar 皮肤` | 查看绑定角色从正面开始循环旋转的 GIF，也可打开回复里的预览链接 |
 | QQ 群 | `/vicar 喊话 内容` | 已开启互喊时，向 Minecraft 公开喊话 |
 | QQ 群 | `/vicar 私聊 玩家名` | 已开启互喊时，用已绑定的 Armorial 账号打开链接，在网页输入悄悄话正文 |
@@ -52,7 +52,7 @@ SSH 默认为 `root@www.lan`，可用 `VICAR_DEPLOY_SSH` 切换目标或 SSH 别
 Armorial 与 Vicar 同机时，可使用以下 Nginx 路由。旧 API 路径在升级期间也直接转发，以兼容旧 WebUI 和已发出的 GIF 链接。
 
 ```nginx
-location ~ '^/(?:vicar|botbridge)/v1/(?:bindings/claim|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif)$' {
+location ~ '^/(?:vicar|botbridge)/v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif)$' {
     rewrite ^/(?:vicar|botbridge)(/.*)$ $1 break;
     proxy_pass http://127.0.0.1:8360;
 }
@@ -61,7 +61,7 @@ location ~ '^/(?:vicar|botbridge)/v1/(?:bindings/claim|chat/whispers|skin-previe
 Apache 可在 HTTPS 虚拟主机内使用同一组路径。
 
 ```apache
-ProxyPassMatch "^/(?:vicar|botbridge)/(v1/(?:bindings/claim|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif))$" "http://127.0.0.1:8360/$1" retry=0 timeout=12
+ProxyPassMatch "^/(?:vicar|botbridge)/(v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif))$" "http://127.0.0.1:8360/$1" retry=0 timeout=12
 ```
 
 SQLite 保存账号绑定、短期会话、GIF 分享和待投递消息。保留并备份数据库文件。可选在 `accounts.redisURLEnv` 填写配置 Redis URL 的环境变量名，例如 `VICAR_REDIS_URL`。Redis 只缓存渲染结果，服务失联时仍可渲染。Vicar 不保存 Armorial 登录令牌。
