@@ -39,7 +39,7 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 
 `--check` 检查正在运行的版本、宝塔启动器、SQLite 配置路径和 SDKHandler。`--apply` 构建 Core，测试 Vicar，先更新 Core 和状态服务，再更新 QQ Bridge，最后等 SDKHandler 发布包含新版 Vicar SDK 的 WebUI。脚本沿用原有 SQLite 文件和 QQ 凭据。首次启用账号语言查询时，会为 Vicar 签发仅含 `ops.users.read` 的独立凭据。
 
-SSH 默认为 `root@www.lan`，可用 `VICAR_DEPLOY_SSH` 切换目标或 SSH 别名。默认使用 SSH 密钥，也可在运行环境中给 `sshpass` 提供 `SSHPASS`。发布失败时，脚本尝试复原已切换的版本及 SDK，已执行的数据库迁移保留。旧版 SDK 和版本记录保存在生产机的 `/www/wwwroot/vicar/deploy-backups/`。
+SSH 默认为 `root@www.lan`，可用 `VICAR_DEPLOY_SSH` 切换目标或 SSH 别名。脚本会在构建前连接并执行预检，交互终端可以输入 SSH 密码。非交互 CI 可使用 SSH 密钥，也可通过环境变量 `SSHPASS` 让 `sshpass` 登录。发布失败时，脚本尝试复原已切换的版本及 SDK，已执行的数据库迁移保留。旧版 SDK 和版本记录保存在生产机的 `/www/wwwroot/vicar/deploy-backups/`。
 
 ### 初次部署
 
