@@ -28,6 +28,21 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 
 ## 部署账号绑定和皮肤预览
 
+### 现有生产环境一键发布
+
+在 HA 工作区的 Vicar 仓库运行以下命令。发布使用 Vicar 和 Armorial Core 的 `main`，以及 Armorial WebUI 的 `104` 分支。CI 运行机需要能通过 SSH 访问宝塔主机，并有 Git、Go、tar 和 SSH 客户端。
+
+```sh
+./scripts/deploy-production.sh --check
+./scripts/deploy-production.sh --apply
+```
+
+`--check` 检查正在运行的版本、宝塔启动器、SQLite 配置路径和 SDKHandler。`--apply` 构建 Core，测试 Vicar，先更新 Core 和状态服务，再更新 QQ Bridge，最后等 SDKHandler 发布包含新版 Vicar SDK 的 WebUI。脚本沿用原有 SQLite 文件和 QQ 凭据。首次启用账号语言查询时，会为 Vicar 签发仅含 `ops.users.read` 的独立凭据。
+
+SSH 默认为 `root@www.lan`，可用 `VICAR_DEPLOY_SSH` 切换目标或 SSH 别名。默认使用 SSH 密钥，也可在运行环境中给 `sshpass` 提供 `SSHPASS`。发布失败时，脚本尝试复原已切换的版本及 SDK，已执行的数据库迁移保留。旧版 SDK 和版本记录保存在生产机的 `/www/wwwroot/vicar/deploy-backups/`。
+
+### 初次部署
+
 1. 先添加下方的反向代理路由，再更新 [Vicar](https://github.com/CoreMatch/Vicar)。Node.js 24 下执行 `npm ci`。升级时继续使用现有配置所指向的 SQLite 文件和现有 `source` 值。
 2. 保留现有 QQ app 和测试群配置。参考 `config/vicar.example.json`，添加 `accounts`，将 `panelURL` 填为 Armorial 站点的 HTTPS `/vicar` 路径。`armorialURL` 指向 Armorial Core，`yggdrasilURL` 指向 HRPAuth-Yggdrasil-API。两项都填写服务基址，例如分别填 `http://127.0.0.1:2778` 和 `http://127.0.0.1:2770`。未添加 `accounts` 时，现有状态指令仍可运行。
 3. 在 Vicar 源码目录，将带 `ops.sdk.write` 的 Armorial 服务令牌注入 `ARMORIAL_SDK_TOKEN`，运行 `npm run sdk:upload -- <Armorial Core base URL>`。该命令打包并向 Armorial Core 上传 Vicar SDK。更新已上传的包时，先构建新版归档，再用 Armorial 的 SDK 管理接口删除旧的 `vicar` 包并重新上传。
