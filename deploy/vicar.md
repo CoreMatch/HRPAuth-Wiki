@@ -20,7 +20,7 @@ Vicar 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服
 
 ## 部署账号绑定和皮肤预览
 
-1. 先添加下方的 Nginx 路由，再更新 [Vicar](https://github.com/CoreMatch/Vicar) 和 Armorial WebUI。Node.js 24 下执行 `npm ci`。升级时继续使用现有配置所指向的 SQLite 文件和现有 `source` 值。
+1. 先添加下方的反向代理路由，再更新 [Vicar](https://github.com/CoreMatch/Vicar) 和 Armorial WebUI。Node.js 24 下执行 `npm ci`。升级时继续使用现有配置所指向的 SQLite 文件和现有 `source` 值。
 2. 保留现有 QQ app 和测试群配置。参考 `config/vicar.example.json`，添加 `accounts`，将 `panelURL` 填为 Armorial 站点的 HTTPS `/vicar` 路径。`armorialURL` 指向 Armorial Core，`yggdrasilURL` 指向 HRPAuth-Yggdrasil-API。两项都填写服务基址，例如分别填 `http://127.0.0.1:2778` 和 `http://127.0.0.1:2770`。未添加 `accounts` 时，现有状态指令仍可运行。
 3. 在 Armorial 站点上让 `/vicar` 和 `/botbridge` 走 WebUI 的 SPA 路由。WebUI 会将旧面板链接跳到 `/vicar` 并保留链接中的票据。跨主机的后端连接使用 HTTPS。
 4. 在已有测试群发 `/vicar 帮助`，完成一次绑定并检查 `/vicar 皮肤`。QQ 的图片文档列出 PNG 和 JPG。若客户端不播放 GIF，打开同条回复的短期链接即可播放。
@@ -32,6 +32,12 @@ location ~ '^/(?:vicar|botbridge)/v1/(?:bindings/claim|chat/whispers|skin-previe
     rewrite ^/(?:vicar|botbridge)(/.*)$ $1 break;
     proxy_pass http://127.0.0.1:8360;
 }
+```
+
+Apache 可在 HTTPS 虚拟主机内使用同一组路径。
+
+```apache
+ProxyPassMatch "^/(?:vicar|botbridge)/(v1/(?:bindings/claim|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif))$" "http://127.0.0.1:8360/$1" retry=0 timeout=12
 ```
 
 SQLite 保存账号绑定、短期会话、GIF 分享和待投递消息。保留并备份数据库文件。可选在 `accounts.redisURLEnv` 填写配置 Redis URL 的环境变量名，例如 `VICAR_REDIS_URL`。Redis 只缓存渲染结果，服务失联时仍可渲染。Vicar 不保存 Armorial 登录令牌。
