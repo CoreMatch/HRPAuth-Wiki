@@ -1,50 +1,9 @@
-# BotBridge
+---
+title: Vicar
+head:
+  - - meta
+    - http-equiv: refresh
+      content: '0; url=./vicar'
+---
 
-BotBridge 在 QQ 群里提供 Armorial 账号绑定、Minecraft 皮肤 GIF 和群服互喊。现有 `/mc status`、`/ha status` 照常使用。群服互喊默认关闭。
-
-## 玩家指令
-
-| 在哪里输入 | 指令 | 用途 |
-| --- | --- | --- |
-| QQ 群 | `/bb 帮助` | 查看本群可用指令和网页面板 |
-| QQ 群 | `/bb 绑定` | 打开链接登录 Armorial，再回原群发送网页显示的确认指令 |
-| QQ 群 | `/bb 解绑` | 解除当前 QQ 的绑定 |
-| QQ 群 | `/bb 皮肤` | 查看绑定角色从正面开始循环旋转的 GIF，也可打开回复里的预览链接 |
-| QQ 群 | `/bb 喊话 内容` | 已开启互喊时，向 Minecraft 公开喊话 |
-| QQ 群 | `/bb 私聊 玩家名` | 已开启互喊时，用已绑定的 Armorial 账号打开链接，在网页输入悄悄话正文 |
-| Minecraft | `/bb qq 内容` | 已开启互喊时，向对应 QQ 群公开喊话 |
-
-同一个 QQ 机器人下，QQ 与 Armorial 账号一对一绑定。BotBridge 以绑定时的默认 Minecraft 角色作为皮肤来源，每次预览读取该角色的最新皮肤。切换默认角色后，再发一次 `/bb 绑定` 可同步新角色。私聊链接有效期为 5 分钟，绑定与 GIF 链接有效期为 10 分钟。皮肤 GIF 链接可以转发，打开链接无需登录。
-
-## 部署账号绑定和皮肤预览
-
-1. 更新 [BotBridge](https://github.com/CoreMatch/botbridge) 和 Armorial WebUI。Node.js 24 下执行 `npm ci`。已有 BotBridge SQLite 文件可直接继续使用，新表会在启动时创建。
-2. 保留现有 QQ app 和测试群配置。参考 `config/bridge.example.json`，添加 `accounts`，将 `panelURL` 填为 Armorial 站点的 HTTPS `/botbridge` 路径。`armorialURL` 指向 Armorial Core，`yggdrasilURL` 指向 HRPAuth-Yggdrasil-API。两项都填写服务基址，例如分别填 `http://127.0.0.1:2778` 和 `http://127.0.0.1:2770`。未添加 `accounts` 时，现有状态指令仍可运行。
-3. 在 Armorial 站点上让 `/botbridge` 走 WebUI 的 SPA 路由，把下面的 API 路径转给 BotBridge。跨主机的后端连接使用 HTTPS。
-4. 在已有测试群发 `/bb 帮助`，完成一次绑定并检查 `/bb 皮肤`。QQ 的图片文档列出 PNG 和 JPG。若客户端不播放 GIF，打开同条回复的短期链接即可播放。
-
-Armorial 与 BotBridge 同机时，可使用以下 Nginx 路由。站点已有的 WebUI 和 Core 转发继续按原有方式配置。
-
-```nginx
-location = /botbridge/v1/bindings/claim {
-    proxy_pass http://127.0.0.1:8360/v1/bindings/claim;
-}
-location = /botbridge/v1/chat/whispers {
-    proxy_pass http://127.0.0.1:8360/v1/chat/whispers;
-}
-location ~ '^/botbridge/v1/skin-previews/[A-Za-z0-9_-]{32}\.gif$' {
-    rewrite ^/botbridge(/.*)$ $1 break;
-    proxy_pass http://127.0.0.1:8360;
-}
-```
-
-SQLite 保存账号绑定、短期会话、GIF 分享和待投递消息。保留并备份数据库文件。可选在 `accounts.redisURLEnv` 填写配置 Redis URL 的环境变量名，例如 `BOTBRIDGE_REDIS_URL`。Redis 只缓存渲染结果，服务失联时仍可渲染。BotBridge 不保存 Armorial 登录令牌。
-
-## 为测试群开启互喊
-
-1. 从 BotBridge 源码目录执行 `mvn -f velocity/pom.xml package`，将 `velocity/target/botbridge-velocity-1.0.0.jar` 放到 Velocity 3.4 的 `plugins/`。首次启动生成 `plugins/botbridge/chat.properties`。
-2. 设置 Velocity 配置里的 `enabled=true`、目标群别名 `destination=community`、`bridge-url` 和 `token-env=MC_CHAT_TOKEN`。可在 `servers` 填写逗号分隔的 Velocity 后端名来限定收发范围。留空表示当前代理的所有后端。一组只配置一个轮询插件实例。
-3. 在 BotBridge 同一个群上配置 `"chat": {"enabled": true, "tokenEnv": "MC_CHAT_TOKEN"}`，给两个进程注入同一独立凭据，再重启。其他群的启用状态由各自配置决定。现有 `/v1/messages`、`/v1/commands` 和以群别名区分的插件接口走私有网络。
-4. 用测试玩家验证群喊话、网页悄悄话和服内 `/bb qq`。普通群聊和服内聊天不会被转发。关闭互喊时，将群配置和 Velocity 的 `enabled` 改回 `false` 后重启。
-
-群服消息入队后有 15 秒投递窗口，状态通知优先。发到 QQ 的主动消息与状态通知共用每群每分钟两次的尝试上限，并受 QQ 平台权限与配额限制。悄悄话投递时，目标玩家须仍在已接入的服务器上。
+[查看 Vicar 的指令和部署说明](./vicar.md)
