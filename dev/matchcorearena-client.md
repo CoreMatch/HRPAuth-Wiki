@@ -5,7 +5,7 @@ order: 2
 tags:
   - matchcorearena
   - development
-updatedAt: 2026-11-08
+updatedAt: 2026-12-14
 ---
 
 # MatchCoreArena-Client — 开发
@@ -59,7 +59,7 @@ CI（`.github/workflows/build.yml`，push main/develop 与 PR）：递归检出�
 |---|---|
 | 认证 | `/api/auth/login-ticket`、`/api/auth/totp-verify`、`/api/auth/refresh`、`/api/auth/logout` |
 | 用户 | `/api/users/me` |
-| 好友 | `GET /api/friends`（服务端未实现，应答 501 `mca_not_implemented`） |
+| 好友 | `GET /api/friends`（服务端已实现，返回已接受好友列表；客户端只读，不调用请求/接受/拒绝/删除等写端点） |
 | 对局 | `GET /api/matches/{id}`、`GET /api/matches/me` |
 | 匹配 | `POST /api/matchmaking/join`（单人或 `party_members` UUID 名单）、`DELETE /api/matchmaking/leave`、`GET /api/matchmaking/status` |
 | 排行 | `GET /api/rankings/{type}`、`GET /api/rankings/me`、tiers 展示（契约 v1.7.0） |

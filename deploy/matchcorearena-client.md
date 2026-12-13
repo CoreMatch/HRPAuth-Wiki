@@ -5,7 +5,7 @@ order: 1
 tags:
   - matchcorearena
   - deployment
-updatedAt: 2026-11-08
+updatedAt: 2026-12-14
 ---
 
 # MatchCoreArena-Client — 部署
@@ -114,5 +114,5 @@ wails dev
 | 构建错误难定位 | 残留产物 | `make clean` 后 `make install` 重来；`make typecheck` 单独跑前端类型检查 |
 | 连不上服务端 | `server_url` 错或服务未运行 | 按优先级核对配置；`curl <server_url>/api/status` 验证 |
 | 登录失败 | 密码错 / 需要 TOTP / 账号被锁 | 逐项排查 |
-| 好友页报 501 `mca_not_implemented` | 服务端好友功能显式未实现 | 预期行为，界面如实显示错误，不是客户端故障 |
+| 好友页加载报错 | 服务端版本过旧（好友/战队端点已于 2026-09 起实现，更早的构建应答 501 `mca_not_implemented`），或登录令牌失效 | 升级 MatchCoreArena-Server 至当前版本；重新登录刷新令牌 |
 | 成局后无法自动进入 SamuelClient | Windows/macOS 上深链与进程探测未实现（INTEROP-SPEC 已知缺口）；或 SamuelClient 未安装 | 按界面给出的 `host:port` 手动加入；Linux 下确认 SamuelClient 已注册 `matchcore://` 链接 |

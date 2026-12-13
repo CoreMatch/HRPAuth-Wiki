@@ -5,7 +5,7 @@ order: 2
 tags:
   - matchcorearena
   - development
-updatedAt: 2026-11-08
+updatedAt: 2026-12-14
 ---
 
 # MatchCoreArena-Server — 开发
@@ -182,5 +182,5 @@ E = 1 / (1 + 10^((R_对方 − R_本方) / 400))
 
 - **新增匹配模式**：配置 `matchmaking.modes` 追加条目即可（引擎与结算都不硬编码模式）；`match_type` 同时是对局上报与排行榜的类型键。
 - **新增服务凭据**：`tokens.yaml` 加条目（自定义 uid 与 scopes），重启生效。
-- **好友/战队端点**：显式未实现（返回 501 `mca_not_implemented`），勿当作可用契约。
+- **好友/战队端点**：已实现（好友 5 条、战队 7 条路由，与 MC-Contract OpenAPI 一致）；好友请求经 HRPAuth 按 username 解析 uid（Redis 缓存 10 分钟）。`mca_not_implemented`（501）错误码仍在注册表中，但当前代码无任何使用点，仅保留兼容。
 - 决策记录在本仓 `knowledge/`（评分模型 0001、上报链路 0002/0009/0011、生态边界 0008、迁移 0017 等）。
