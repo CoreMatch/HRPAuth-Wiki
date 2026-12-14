@@ -19,6 +19,15 @@ Armorial Wiki is the live Chinese documentation home for people deploying and de
 - [Deployer track](https://wiki.mcnb.dev/deploy/) — deployment and operations guidance
 - [Developer track](https://wiki.mcnb.dev/dev/) — development and integration guidance
 
+## Build the wiki locally
+
+```sh
+npm --prefix .vitepress ci
+npm --prefix .vitepress run build
+```
+
+Run `npm --prefix .vitepress run dev` for an editable preview. The static site is written to `.vitepress/dist/`. Local navigation starts from [Deploy](deploy/index.md) and [Develop](dev/index.md).
+
 ## Boundary
 
 The wiki is not guaranteed to be complete, always current, or authoritative over running service behavior.

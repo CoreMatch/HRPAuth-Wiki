@@ -5,7 +5,7 @@ order: 2
 tags:
   - ha-webui-sdkhandler
   - development
-updatedAt: 2026-11-12
+updatedAt: 2026-12-13
 ---
 
 # HA-WebUI-SDKHandler — 开发
@@ -28,7 +28,7 @@ internal/
 ## 构建与测试
 
 ```bash
-go build -o ./build/sdkhandler   # README 声明（Go 1.25+；go.mod 要求 1.26.10）
+go build -o ./build/sdkhandler   # 使用 go.mod 声明的 Go 1.26.10 工具链
 go vet ./...
 go test ./...                    # 含 internal key 鉴权与静态托管两组端到端测试
 ```
@@ -39,16 +39,16 @@ go test ./...                    # 含 internal key 鉴权与静态托管两组�
 
 - **SDK 来源唯一**：只从 Armorial `GET /services/sdk-packages` 拉取（OAuth2 Bearer），下载后本地算 sha256（仓内 knowledge/0005）。
 - **注入覆盖 `src/generated`**：每次构建全量执行——只读模板复制到 work 目录，SDK 包解压到 `src/generated/services/<name>/`，校验 manifest、合并 dependencies，生成 `sdk-manifest.ts` 与 `sdk-routes.tsx`（routes 转 React lazy route）（仓内 knowledge/0002、`internal/inject/`）。
-- **发布非原子**：固定产物目录，remove-then-rename 替换，删除与改名之间存在已知服务间隙（仓内 knowledge/0004）。
+- **发布非原子**：固定产物目录，remove-then-rename 替换，删除与改名之间存在已知服务间隙。发布不维护历史产物，也不切换 `current_link`。托管方使用的路径需由运维对齐（仓内 knowledge/0004）。
 - 构建策略偏差（构建工具链与模板假设）见仓内 knowledge/0003；state 包未跟踪缺陷见 knowledge/0006。
 
 ## HTTP 表面与鉴权
 
-- `:2704`（API）：`GET /health`（免鉴权）、`GET /api/build/status`、`POST /api/build/trigger`、`GET /api/revision`——`/api/*` 一律 `X-Internal-Key` 防护，key 未配置时全部 401（fail-closed）；非 `/api` 路径托管静态产物（根路径 `index.html`，SPA fallback）。
+- `:2704`（API）：`GET /health`（免鉴权）、`GET /api/build/status`、`POST /api/build/trigger`、`GET /api/revision`——`/api/*` 一律 `X-Internal-Key` 防护，key 未配置时全部 401（fail-closed）。配置 `serve_artifacts: true` 时才启用静态产物和 SPA 回退，默认由独立 Web 服务器托管。
 - `:2705`：维护操作。
 - 部署默认仅回环绑定；健康探针 `GET /health`（`:2704`）。
 
 ## 契约
 
-- 对外契约：Armorial Contract `docs/api/openapi/webui-sdkhandler.yaml`。
-- SDK 包格式与聚合管线：Armorial Contract `docs/dev/HRPAuth/sdk-package.md`；微服务扩展层（presence / sdk-packages）：`docs/dev/HRPAuth/microservices.md`。
+- HTTP 路由和形状以 [MC-Contract 的 SDKHandler OpenAPI](https://github.com/CoreMatch/MC-Contract/blob/main/docs/api/openapi/webui-sdkhandler.yaml) 为准。SDK 包上传、清单与下载属于 [Armorial Core OpenAPI](https://github.com/CoreMatch/MC-Contract/blob/main/docs/api/openapi/hrpauth-business.yaml)。
+- SDK 包格式与聚合流程见 [Armorial Core 的 SDK 包说明](https://github.com/CoreMatch/Armorial-Core/blob/main/knowledge/0012-sdk-package-contract.md) 和 [微服务扩展层](https://github.com/CoreMatch/Armorial-Core/blob/main/knowledge/0008-microservice-extension-layer.md)。

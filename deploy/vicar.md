@@ -32,8 +32,8 @@ Vicar 在 QQ 群、Telegram 群和 Discord 文字频道里提供 Armorial 账号
 
 | 项目 | 本机示例端口 | 机器人令牌变量 | 群或频道 ID 变量 |
 | --- | --- | --- | --- |
-| [Vicar-Telegram](https://github.com/CoreMatch/Vicar-Telegram) | 8363 | `TELEGRAM_BOT_TOKEN` | `TELEGRAM_CHAT_ID`，保留负号 |
-| [Vicar-Discord](https://github.com/CoreMatch/Vicar-Discord) | 8364 | `DISCORD_BOT_TOKEN` | `DISCORD_CHANNEL_ID`，使用文字频道 ID |
+| [Vicar-Telegram](https://github.com/CoreMatch/Vicar-Telegram) | 2805 | `TELEGRAM_BOT_TOKEN` | `TELEGRAM_CHAT_ID`，保留负号 |
+| [Vicar-Discord](https://github.com/CoreMatch/Vicar-Discord) | 2806 | `DISCORD_BOT_TOKEN` | `DISCORD_CHANNEL_ID`，使用文字频道 ID |
 
 1. Telegram 使用 [getUpdates 长轮询](https://core.telegram.org/bots/api#getupdates)。同一机器人只运行一个轮询进程，先停用已有 webhook。要接收完整群聊指令和普通 @ 消息，请在 BotFather 关闭 [Group Privacy](https://core.telegram.org/bots/features#privacy-mode) 后重新拉机器人入群。授予发送消息和动画的权限。也可使用 `/mc@机器人用户名 status` 指定机器人。
 2. Discord 在开发者后台开启 [Message Content Intent](https://docs.discord.com/developers/events/gateway#message-content-intent)，邀请机器人到服务器，给目标频道授予查看频道、发送消息、读取消息历史和附加文件权限。直接输入文本命令或 @ 机器人。私信不触发指令。
@@ -44,13 +44,13 @@ Vicar 在 QQ 群、Telegram 群和 Discord 文字频道里提供 Armorial 账号
    {
      "additionalBridges": [
        {
-         "bridgeURL": "http://127.0.0.1:8363",
+         "bridgeURL": "http://127.0.0.1:2805",
          "destination": "community",
          "commandTokenEnv": "TELEGRAM_MC_COMMAND_TOKEN",
          "producerTokenEnv": "TELEGRAM_MC_PRODUCER_TOKEN"
        },
        {
-         "bridgeURL": "http://127.0.0.1:8364",
+         "bridgeURL": "http://127.0.0.1:2806",
          "destination": "community",
          "commandTokenEnv": "DISCORD_MC_COMMAND_TOKEN",
          "producerTokenEnv": "DISCORD_MC_PRODUCER_TOKEN"
@@ -62,18 +62,28 @@ Vicar 在 QQ 群、Telegram 群和 Discord 文字频道里提供 Armorial 账号
 5. 更新 MC 和 HA 后，分别在对应仓库执行 `go build -o vicar-telegram ./cmd/vicar-telegram`、`go build -o vicar-discord ./cmd/vicar-discord`。用 `./vicar-telegram config/vicar.local.json` 和 `./vicar-discord config/vicar.local.json` 启动。检查各桥的本机 `/readyz`，在目标群和频道验证 `/vicar`、`/mc status` 和 `/ha status`。用测试环境的状态变化验证各平台收到通知。
 6. 开启互喊时，更新 Velocity 插件并在 `chat.properties` 设置 `enabled=true` 和 `platforms=qq,telegram,discord`。保留 QQ 旧字段，按[默认配置](https://github.com/CoreMatch/Vicar-MC/blob/main/src/main/resources/chat.properties)补齐 `telegram.` 和 `discord.` 开头的字段。在相应桥的群配置中设置 `chat.enabled=true`，分别与插件共享 `TELEGRAM_MC_CHAT_TOKEN`、`DISCORD_MC_CHAT_TOKEN`。玩家用 `/vicar telegram 内容` 或 `/vicar discord 内容` 指定单个目标。未设置 `platforms` 时只连接 QQ。
 
+## 群共享问答候选版
+
+以下配置对应通过本地验收的候选代码。部署前先核对 QQ、Telegram 和 Discord 构建使用的 Vicar 与 Vicar-Armorial 模块版本。
+
+- 将桥的 `portalChat.url` 指向门户的 `/api/chat`，并在 `portalChat.destinations` 列出允许使用问答的群别名。跨主机连接使用 HTTPS 并验证服务证书。
+- 每个平台实例保留独立的 SQLite 文件，并通过 `portalChat.redisURLEnv` 指定保存 Redis 地址的环境变量。Redis 需要启用持久化并限制访问。引用和原始问答在该话题最后一次送达回复的 24 小时后到期。
+- 若要保留后台摘要，将门户的 `PORTAL_SUMMARY_TOKEN` 和桥上 `portalChat.summaryTokenEnv` 指向的变量设置为同一个专用密钥。迁移期间可先从桥配置省略摘要变量，保留最近对话的上下文。请向群成员说明发往门户的问答内容以及摘要的保留行为。
+- 普通 @ 沿用群主话题。`新话题 <问题>` 开新分支。引用 Vicar 最新回复可继续对应话题，引用更早的回复可从那一轮另开分支。只有一个正在参与的话题时，也可用 `接着问：<问题>`。用 `称呼 <名字>` 和 `清除称呼` 管理本群称呼。
+- `portalChat.shadowTopicRouting` 默认关闭。开启后，桥只记录分类候选和现有路由的汇总差异，群内回复继续使用已验收的规则。
+
 ## 部署账号绑定和皮肤预览
 
 ### 现有生产环境一键发布
 
-在 HA 工作区的 [Vicar](https://github.com/CoreMatch/Vicar) 仓库运行以下命令。发布从 [Vicar-QQ](https://github.com/CoreMatch/Vicar-QQ)、[Vicar-MC](https://github.com/CoreMatch/Vicar-MC)、[Vicar-Armorial](https://github.com/CoreMatch/Vicar-Armorial) 和 Armorial Core 取 `main`，从 Armorial WebUI 取 `104`。Linux amd64 构建机需要通过 SSH 访问宝塔主机，并配有 Git、Go、C 编译器、tar 和 SSH 客户端。
+在 SP 工作区的 [Vicar](https://github.com/CoreMatch/Vicar) 仓库运行以下命令。发布从 [Vicar-QQ](https://github.com/CoreMatch/Vicar-QQ)、[Vicar-MC](https://github.com/CoreMatch/Vicar-MC)、[Vicar-Armorial](https://github.com/CoreMatch/Vicar-Armorial) 和 Armorial Core 取 `main`，从 Armorial WebUI 取 `104`。Linux amd64 构建机需要通过 SSH 访问宝塔主机，并配有 Git、Go、C 编译器、tar 和 SSH 客户端。
 
 ```sh
 ./scripts/deploy-production.sh --check
 ./scripts/deploy-production.sh --apply-vicar
 ```
 
-`--check` 检查 Vicar 进程、aaPanel 项目和 SQLite 配置。`--apply-vicar` 构建并切换三个 Go 服务，适用于现有 WebUI SDK 内容相同的发布。需要同时更新 Armorial Core、SDK 或 WebUI 时运行 `--apply`。首次迁移先备份 SQLite 和旧 aaPanel 项目，再按 HA、MC、QQ Bridge 的顺序切换。新服务注册在 aaPanel 的 Go 项目下，名称分别为 `vicar_go_ha`、`vicar_go_mc` 和 `vicar_go_bridge`。三个项目均以 `botbridge` 运行，使用原有 `/etc/vicar` 配置、凭据、SQLite 和监听端口。全部就绪后移除旧 Node 项目。
+`--check` 检查 Vicar 进程、aaPanel 项目和 SQLite 配置。`--apply-vicar` 构建并切换三个 Go 服务，适用于现有 WebUI SDK 内容相同的发布。需要同时更新 Armorial Core、SDK 或 WebUI 时运行 `--apply`。首次迁移先备份 SQLite 和旧 aaPanel 项目，再按 HA、MC、QQ Bridge 的顺序切换。新服务注册在 aaPanel 的 Go 项目下，名称分别为 `vicar_go_ha`、`vicar_go_mc` 和 `vicar_go_bridge`。三个项目均以 `botbridge` 运行，使用 `/etc/vicar` 的配置、凭据和 SQLite。QQ、MC、HA 的默认端口分别为 2802、2803、2804。全部就绪后移除旧 Node 项目。
 
 SSH 默认为 `root@www.lan`，可用 `VICAR_DEPLOY_SSH` 切换目标或 SSH 别名。脚本会在构建前连接并执行预检，交互终端可以输入 SSH 密码。非交互 CI 可使用 SSH 密钥，也可通过环境变量 `SSHPASS` 让 `sshpass` 登录。切换失败时，脚本尝试通过 aaPanel 恢复已切换的角色，已执行的数据库迁移保留。可在 aaPanel 的 Go 项目页启停服务、查看运行状态和日志。服务器上的运行日志位于 `/www/wwwlogs/go/vicar_go_*.log`。SQLite、旧项目配置和版本记录保存在 `/www/wwwroot/vicar/deploy-backups/`。
 
@@ -90,24 +100,24 @@ Armorial 与 Vicar 同机时，可使用以下 Nginx 路由。旧 API 路径在�
 ```nginx
 location ~ '^/(?:vicar|botbridge)/v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif)$' {
     rewrite ^/(?:vicar|botbridge)(/.*)$ $1 break;
-    proxy_pass http://127.0.0.1:8360;
+    proxy_pass http://127.0.0.1:2802;
 }
 location ~ '^/(?:vicar|botbridge)/telegram/v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif)$' {
     rewrite ^/(?:vicar|botbridge)/telegram(/.*)$ $1 break;
-    proxy_pass http://127.0.0.1:8363;
+    proxy_pass http://127.0.0.1:2805;
 }
 location ~ '^/(?:vicar|botbridge)/discord/v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif)$' {
     rewrite ^/(?:vicar|botbridge)/discord(/.*)$ $1 break;
-    proxy_pass http://127.0.0.1:8364;
+    proxy_pass http://127.0.0.1:2806;
 }
 ```
 
 Apache 可在 HTTPS 虚拟主机内使用同一组路径。
 
 ```apache
-ProxyPassMatch "^/(?:vicar|botbridge)/(v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif))$" "http://127.0.0.1:8360/$1" retry=0 timeout=12
-ProxyPassMatch "^/(?:vicar|botbridge)/telegram/(v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif))$" "http://127.0.0.1:8363/$1" retry=0 timeout=12
-ProxyPassMatch "^/(?:vicar|botbridge)/discord/(v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif))$" "http://127.0.0.1:8364/$1" retry=0 timeout=12
+ProxyPassMatch "^/(?:vicar|botbridge)/(v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif))$" "http://127.0.0.1:2802/$1" retry=0 timeout=12
+ProxyPassMatch "^/(?:vicar|botbridge)/telegram/(v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif))$" "http://127.0.0.1:2805/$1" retry=0 timeout=12
+ProxyPassMatch "^/(?:vicar|botbridge)/discord/(v1/(?:bindings/(?:claim|me)|chat/whispers|skin-previews/[A-Za-z0-9_-]{32}\.gif))$" "http://127.0.0.1:2806/$1" retry=0 timeout=12
 ```
 
 SQLite 保存账号绑定、短期会话、GIF 分享和待投递消息。保留并备份数据库文件。可选在 `accounts.redisURLEnv` 填写配置 Redis URL 的环境变量名，例如 `VICAR_REDIS_URL`。Redis 只缓存渲染结果，服务失联时仍可渲染。Vicar 不保存 Armorial 登录令牌。

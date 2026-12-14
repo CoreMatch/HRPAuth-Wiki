@@ -19,6 +19,15 @@ Armorial Wiki 是面向 Armorial 服务部署者与开发者的中文在线文�
 - [部署者轨道](https://wiki.mcnb.dev/deploy/) — 部署与运维指引
 - [开发者轨道](https://wiki.mcnb.dev/dev/) — 开发与集成指引
 
+## 本地构建
+
+```sh
+npm --prefix .vitepress ci
+npm --prefix .vitepress run build
+```
+
+用 `npm --prefix .vitepress run dev` 本地预览。静态产物在 `.vitepress/dist/`。本地文档可从[部署入口](deploy/index.md)或[开发入口](dev/index.md)开始阅读。
+
 ## 边界
 
 Wiki 不保证内容完整、始终最新，也不构成对服务实际运行行为的最终权威。
