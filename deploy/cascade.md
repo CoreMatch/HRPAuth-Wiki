@@ -42,7 +42,7 @@ cp config.example.yaml config.yaml
 ```
 
 - `config.yaml` 不存在时首启自动生成默认配置（**不含后端**）；默认后端与签名密钥必须启动前配置，程序不自动猜测后端地址。
-- 启动时，旧配置按版本迁移到 v3。v2 → v3 保留已有的 `lobby_room_chooser` 设置，缺失时补为 `false`。迁移先以 0600 权限备份原文件（例如 `config.yaml.bak.v2-*`），再原子替换配置。回滚到只支持 v2 的二进制前，先恢复对应的 v2 配置备份。
+- 启动时，旧配置按版本迁移到 v3。v2 → v3 保留已有的 `lobby_room_chooser` 设置，缺失时补为 `true`。启用 `require_chat_sign_in` 时，默认大厅主入口会在玩家登录后显示房间选择弹窗。后端自行处理弹窗的部署可显式设为 `false`。迁移先以 0600 权限备份原文件（例如 `config.yaml.bak.v2-*`），再原子替换配置。回滚到只支持 v2 的二进制前，先恢复对应的 v2 配置备份。
 - 相对路径先按工作目录、再按可执行文件所在目录解析；已存在的 `config.yaml` 与 `db_path` 从任一位置读取，新文件创建在工作目录。
 - 从 MCAGS-RW 升级：默认 SQLite 路径已改为 `data/cascade.db`（旧库 `data/rwgin.db` 需迁移或显式设置 `db_path`）；`proxy_issuer`、`hrpauth_service_name` 与后端 preamble magic 均已变更，需与后端同步更新并重新签发令牌。
 
