@@ -25,7 +25,7 @@ Cascade 是 Rusted Warfare 群组服务器的边缘反向代理：玩家唯一�
 | mTLS 材料 | 仅当存在 `pinned`/`mtls` 传输的后端：`backend_client_cert` / `backend_client_key`（0600）/ `backend_ca_pool` |
 | 进程监督 | 编排形态归 Tinyvisor（`deploy-manifest.yaml` 声明 `manager: tinyvisor`，`restart_policy: unless-stopped`、`auto_start: true`） |
 
-版本号仓库未声明（无版本 tag；`config.go` 的 `configVersion=2` 是配置 schema 版本，不是服务版本）。
+版本号仓库未声明（无版本 tag；`config.go` 的 `configVersion=3` 是配置 schema 版本，不是服务版本）。
 
 ## 从零部署
 
@@ -42,13 +42,13 @@ cp config.example.yaml config.yaml
 ```
 
 - `config.yaml` 不存在时首启自动生成默认配置（**不含后端**）；默认后端与签名密钥必须启动前配置，程序不自动猜测后端地址。
-- 配置从 v1 自动迁移到 v2（玩家表结构与认证绑定保留）。
+- 启动时，旧配置按版本迁移到 v3。v2 → v3 保留已有的 `lobby_room_chooser` 设置，缺失时补为 `false`。迁移先以 0600 权限备份原文件（例如 `config.yaml.bak.v2-*`），再原子替换配置。回滚到只支持 v2 的二进制前，先恢复对应的 v2 配置备份。
 - 相对路径先按工作目录、再按可执行文件所在目录解析；已存在的 `config.yaml` 与 `db_path` 从任一位置读取，新文件创建在工作目录。
 - 从 MCAGS-RW 升级：默认 SQLite 路径已改为 `data/cascade.db`（旧库 `data/rwgin.db` 需迁移或显式设置 `db_path`）；`proxy_issuer`、`hrpauth_service_name` 与后端 preamble magic 均已变更，需与后端同步更新并重新签发令牌。
 
 ## 配置项表
 
-配置在 `config.yaml`（schema `version: 2`），启动时读取；仓库未声明热加载机制，改动重启生效。全部键以 `config.example.yaml` 为准：
+配置在 `config.yaml`（schema `version: 3`），启动时读取；仓库未声明热加载机制，改动重启生效。全部键以 `config.example.yaml` 为准：
 
 ### 监听与存储
 
