@@ -122,6 +122,21 @@ Avalon 上的 `cascadeExternalRoomAccess` 开启后，默认只发布短码。`c
 
 首次上线时，用原版客户端在仅短码模式输入短码进房，并确认官方大厅没有该房间。切到大厅模式后，再分别点击大厅条目和输入短码，确认两条路径都经 Cascade 进入同一个预期房间。
 
+### Arena RW 隔离验收与撤回
+
+Arena Enhanced 不依赖正式短码或官方大厅。隔离验收须先由环境 owner 确认部署、域名、游戏端口和真实 Avalon 测试后端。保持正式短码和官方大厅发布关闭，不使用生产后端替代测试后端。
+
+1. 给 Cascade 主游戏口及所有配置的跳转口使用同一公开 DNS 主机名。配置 `rw_arena.certificate` 为匹配该主机名、包含中间证书的公开 CA 证书链，私钥通过 `rw_arena.private_key` 指定。先设置 `rw_arena.enabled: true`、`rw_arena.publish_lobby: false`，用游戏随附 JVM 的原始信任库测试正确主机名成功、错误主机名失败。
+2. 按两端示例配置填写 Arena Server 的 `rw.sources` 和 Cascade 的 `rw_arena`。对齐部署、默认后端、大厅 ID 和公开地址。管理入口使用受限 HTTPS，服务令牌使用指定的资源与独立的主体：Arena 到 Cascade 授权 `rw_lobby_read`、`rw_binding_decide`；Cascade 到 Arena 授权 `rw_challenge_register`、`rw_challenge_consume`、`rw_binding_submit`。不要使用管理员令牌替代，也不要公开内部地址或凭据。
+3. 仅在确认隔离环境可用后启用 `rw_arena.publish_lobby`，并在测试桌面的 `~/.matchcorearena/config.json` 中将 `server_url` 指向隔离 Arena、设置 `rw_enhanced_enabled: true`。启用需在隔离环境的维护窗口重启对应进程。验收须以 Avalon 观察到的实际入房及返回为准，单独看到 TLS `ready` 或重定向不够。
+
+在支持以下信号的 Cascade 版本上，Linux 和 macOS 可在不重启游戏监听器、不触碰数据库的情况下撤回 Enhanced：
+
+1. 在监督进程管理的配置中将 `rw_arena.publish_lobby` 和 `rw_arena.enabled` 都写为 `false`，防止意外重启后重新开启。此时不要重启。向 **Cascade 二进制的实际 PID** 发送 `kill -USR1 "$cascade_pid"`，看到 `lobby withdrawn` 后验证新的匿名目录快照已撤下条目，并验证旧快照也无法发起新的 Enhanced 入场。
+2. 将测试桌面的 `rw_enhanced_enabled` 改回 `false`，禁止后续启动；排空前不要关闭已进入玩家的桌面进程、注销其账号，也不要移除 Arena 的私有来源配置或服务凭据。排空期间已授权的连接仍可经同一主机名转接主口和跳转口。等待 Enhanced 玩家主动退出；保持原版玩家在线以验证不受影响。
+3. 发送 `kill -USR2 "$cascade_pid"`。若日志显示 `negotiation still enabled`，等待报告的 Enhanced 连接归零，再发一次。看到 `enhanced negotiation disabled` 后，确认同一 PID 下的游戏口拒绝 TLS，原版存量会话和新的普通连接仍可用。
+4. 确认此前已确认的绑定仍存在，官方大厅发布仍关闭。记录脱敏时间、请求 ID 和结果；不要记录令牌、挑战或原生玩家标识。若以后获批重新启用，按正常维护流程恢复配置后重启；这两个信号仅用于撤回。
+
 ## 端口与暴露面
 
 | 端口 | 用途 | 暴露 |
