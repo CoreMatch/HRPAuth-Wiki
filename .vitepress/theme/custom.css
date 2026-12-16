@@ -1,0 +1,52 @@
+/* Armorial Wiki — HA web family integration (WEB-FAMILY-SPEC-20261216).
+   Tokens come from ./web.css (@ha/ui v0.2.0, scoped [data-ha-web], set on
+   <html> by theme/index.ts). This file only maps VitePress default-theme
+   variables/components onto --hw-*; no second header, no marketing CTAs,
+   search / TOC / sidebar / prev-next behavior untouched. */
+
+/* Fonts (spec §3) */
+:root {
+  --vp-font-family-base: var(--hw-font-sans);
+  --vp-font-family-mono: var(--hw-font-mono);
+}
+:root:where(:lang(zh)) {
+  --vp-font-family-base: var(--hw-font-sans);
+}
+
+/* Brand — light: Armorial action violet (spec §4).
+   brand-1 = links, brand-2 = hover, brand-3 = filled button bg. */
+:root {
+  --vp-c-brand-1: var(--hw-action);
+  --vp-c-brand-2: var(--hw-action-hover);
+  --vp-c-brand-3: var(--hw-action-pressed);
+  --vp-c-brand-soft: color-mix(in srgb, var(--hw-action) 14%, transparent);
+}
+
+/* Brand — dark: light violet links. #D0BCFF measured >= 4.5:1 against the
+   VitePress dark backgrounds (#1b1b1f / #202127 / #161618); filled button
+   bg stays the registered Armorial fill with white label. */
+.dark {
+  --vp-c-brand-1: #d0bcff;
+  --vp-c-brand-2: #e4d8ff;
+  --vp-c-brand-3: var(--hw-action);
+  --vp-c-brand-soft: color-mix(in srgb, #d0bcff 16%, transparent);
+}
+
+/* Shape (spec §3): floating search menu / input 16px, code & callout
+   blocks stay compact 8px. Class doubled to outweigh the scoped component
+   styles, which Vite injects after this file in dev. */
+.VPLocalSearchBox .shell.shell {
+  border-radius: var(--hw-radius-input);
+}
+.VPLocalSearchBox .search-bar.search-bar {
+  border-radius: var(--hw-radius-input);
+}
+@media (max-width: 767px) {
+  .VPLocalSearchBox .shell.shell {
+    border-radius: 0;
+  }
+}
+.vp-doc div[class*='language-'],
+.vp-doc .custom-block {
+  border-radius: var(--hw-radius-compact);
+}
