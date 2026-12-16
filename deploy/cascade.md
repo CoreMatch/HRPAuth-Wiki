@@ -127,7 +127,7 @@ Avalon 上的 `cascadeExternalRoomAccess` 开启后，默认只发布短码。`c
 Arena Enhanced 不依赖正式短码或官方大厅。隔离验收须先由环境 owner 确认部署、域名、游戏端口和真实 Avalon 测试后端。保持正式短码和官方大厅发布关闭，不使用生产后端替代测试后端。
 
 1. 给 Cascade 主游戏口及所有配置的跳转口使用同一公开 DNS 主机名。配置 `rw_arena.certificate` 为匹配该主机名、包含中间证书的公开 CA 证书链，私钥通过 `rw_arena.private_key` 指定。先设置 `rw_arena.enabled: true`、`rw_arena.publish_lobby: false`，用游戏随附 JVM 的原始信任库测试正确主机名成功、错误主机名失败。
-2. 按两端示例配置填写 Arena Server 的 `rw.sources` 和 Cascade 的 `rw_arena`。对齐部署、默认后端、大厅 ID 和公开地址。管理入口使用受限 HTTPS，服务令牌使用指定的资源与独立的主体：Arena 到 Cascade 授权 `rw_lobby_read`、`rw_binding_decide`；Cascade 到 Arena 授权 `rw_challenge_register`、`rw_challenge_consume`、`rw_binding_submit`。不要使用管理员令牌替代，也不要公开内部地址或凭据。
+2. 按两端示例配置填写 Arena Server 的 `rw.sources` 和 Cascade 的 `rw_arena`。对齐部署、默认后端、大厅 ID 和公开地址。管理入口使用受限 HTTPS。Arena 到 Cascade 使用 `rw_arena.resource` 和 `rw_arena.arena_client_id`，与 Arena 来源的 `resource`、`client_id` 分别一致，只授权 `rw_lobby_read`、`rw_binding_decide`。Cascade 到 Arena 使用独立的 `rw_arena.authorization_resource` 和 `rw_arena.authorization_client_id`，分别与 Arena 的 `rw.service_resource`、来源的 `cascade_client_id` 一致，只授权 `rw_challenge_register`、`rw_challenge_consume`、`rw_binding_submit`，并通过 `RWGIN_RW_ARENA_CLIENT_SECRET` 注入出站密钥。Cascade 的 `rw_arena.verifier_client_id` 是单独的 `ops.token.verify` 主体，通过 `RWGIN_RW_ARENA_VERIFIER_SECRET` 注入密钥。不要使用管理员令牌替代，也不要公开内部地址或凭据。
 3. 仅在确认隔离环境可用后启用 `rw_arena.publish_lobby`，并在测试桌面的 `~/.matchcorearena/config.json` 中将 `server_url` 指向隔离 Arena、设置 `rw_enhanced_enabled: true`。启用需在隔离环境的维护窗口重启对应进程。验收须以 Avalon 观察到的实际入房及返回为准，单独看到 TLS `ready` 或重定向不够。
 
 在支持以下信号的 Cascade 版本上，Linux 和 macOS 可在不重启游戏监听器、不触碰数据库的情况下撤回 Enhanced：
