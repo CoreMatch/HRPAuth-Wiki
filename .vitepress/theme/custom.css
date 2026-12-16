@@ -51,6 +51,12 @@
   border-radius: var(--hw-radius-compact);
 }
 
+/* Focus (spec §3): 2px ring + 2px gap, replacing the 1px UA default. */
+:focus-visible {
+  outline: 2px solid var(--hw-action);
+  outline-offset: 2px;
+}
+
 /* Motion (spec §3): respect prefers-reduced-motion across the default theme. */
 @media (prefers-reduced-motion: reduce) {
   html {
