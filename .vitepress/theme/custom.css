@@ -50,3 +50,17 @@
 .vp-doc .custom-block {
   border-radius: var(--hw-radius-compact);
 }
+
+/* Motion (spec §3): respect prefers-reduced-motion across the default theme. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
