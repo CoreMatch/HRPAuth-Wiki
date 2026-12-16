@@ -137,6 +137,8 @@ Arena Enhanced 不依赖正式短码或官方大厅。隔离验收须先由环�
 3. 发送 `kill -USR2 "$cascade_pid"`。若日志显示 `negotiation still enabled`，等待报告的 Enhanced 连接归零，再发一次。看到 `enhanced negotiation disabled` 后，确认同一 PID 下的游戏口拒绝 TLS，原版存量会话和新的普通连接仍可用。
 4. 确认此前已确认的绑定仍存在，官方大厅发布仍关闭。记录脱敏时间、请求 ID 和结果；不要记录令牌、挑战或原生玩家标识。若以后获批重新启用，按正常维护流程恢复配置后重启；这两个信号仅用于撤回。
 
+验收期间，可用 Arena 的 OPS 指标 `/api/metrics` 查看 `rw_directory_read_total`（`available`、`empty`、`unavailable`）和 `rw_directory_poll_total`（`fresh`、`stale`、`invalid`、`unavailable`）的增量。这是按结果汇总的进程内计数，不包含玩家或来源标识；如果 Cascade 已拒绝提供观测，轮询计入 `unavailable`，只有收到过期观测才计入 `stale`。Cascade 的 Enhanced 绑定日志只记录 `consent_required` 或 `refused` 等结果，不能作为 Avalon 入房成功的证据。
+
 ## 端口与暴露面
 
 | 端口 | 用途 | 暴露 |
